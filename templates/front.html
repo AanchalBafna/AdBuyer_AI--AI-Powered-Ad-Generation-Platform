@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdBuyer AI — Creative Ads, Text, Planning & Strategy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Custom Tailwind theme extensions
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { 
+            sans: ['Inter', 'ui-sans-serif', 'system-ui'], 
+            display: ['Playfair Display', 'serif'] 
+          },
+          colors: {
+            sand: '#F7EDE2',
+            clay: '#E07A5F',
+            sage: '#84A59D',
+            blush: '#F2C6DE',
+            ink: '#2F2D2E',
+          },
+          boxShadow: {
+            soft: '0 12px 30px -12px rgba(0,0,0,0.18)'
+          },
+          keyframes: {
+            floaty: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+            shimmer: { '100%': { transform: 'translateX(100%)' } }
+          },
+          animation: {
+            floaty: 'floaty 6s ease-in-out infinite',
+            pulseSlow: 'pulse 3s ease-in-out infinite'
+          }
+        }
+      }
+    };
+  </script>
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <style>
+    /* Base variables and styles */
+    :root { --radius: 1.25rem }
+    html, body { scroll-behavior: smooth }
+    .card { border-radius: var(--radius) }
+    .glass { backdrop-filter: blur(10px); background: rgba(255,255,255,0.6) }
+    
+    /* Decorative doodle background */
+    .doodle {
+      background-image: radial-gradient(12px 12px at 20% 30%, rgba(224,122,95,.08) 30%, transparent 31%),
+                        radial-gradient(10px 10px at 80% 60%, rgba(132,165,157,.08) 30%, transparent 31%),
+                        radial-gradient(8px 8px at 60% 15%, rgba(242,198,222,.1) 30%, transparent 31%);
+      background-repeat: no-repeat;
+    }
+
+    /* Button hover effects */
+    .btn { transition: transform .25s, box-shadow .25s }
+    .btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 12px 24px -10px rgba(0,0,0,.22) }
+    
+    /* Feature icon hover effect */
+    .icon-wrap svg { transition: transform .25s }
+    .feature:hover .icon-wrap svg { transform: scale(1.08) }
+
+    /* Shimmer loading effect */
+    .shimmer { position: relative; overflow: hidden }
+    .shimmer:after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent);
+      animation: shimmer 2s infinite }
+    
+    /* Page Visibility for SPA-like navigation */
+    .page { display: none }
+    .page.active { display: block; animation: fadeIn 0.5s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* FAQ Accordion Styles */
+    .faq-item[open] summary svg { transform: rotate(180deg) }
+    summary::-webkit-details-marker { display: none } /* Hide default summary marker */
+    .faq-answer {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-in-out;
+    }
+    .faq-question svg {
+        transition: transform 0.3s ease-in-out;
+    }
+
+    /* Ad Generator and Auth Page Styles */
+    .step-indicator.active, .auth-tab.active { background-color: #E07A5F; color: white; }
+    .form-step, .auth-form { display: none; }
+    .form-step.active, .auth-form.active { display: block; }
+
+    /* Loader animation */
+    .loader {
+        border: 4px solid #F7EDE2;
+        border-top: 4px solid #E07A5F;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    
+    /* Styles for selectable cards in forms */
+    .selectable-card { border: 2px solid #e5e7eb; transition: all 0.2s; }
+    .selectable-card.selected { border-color: #E07A5F; background-color: #F7EDE2; }
+    
+    /* "How We Work" Section Tabs */
+    .how-work-tab.active { background-color: #84A59D; color: white; }
+    .how-work-content { display: none; }
+    .how-work-content.active { display: grid; }
+
+    /* Hero Section Thumbnail Pop Effect */
+    .thumbnail-card {
+        transition: transform 0.5s ease-in-out, box-shadow 0.5s ease-in-out, filter 0.5s ease-in-out;
+        filter: blur(0);
+    }
+    .thumbnail-card.active {
+        transform: scale(1.18) translateY(-10px);
+        box-shadow: 0 20px 30px -15px rgba(47,45,46,0.25);
+    }
+    .thumbnail-card.inactive {
+        transform: scale(0.95);
+        filter: blur(2px);
+    }
+
+    /* Ad Generator Tool Sidebar Navigation */
+    .ad-tool-nav-link.active {
+        background-color: #F7EDE2;
+        color: #E07A5F;
+        font-weight: 700;
+    }
+    .ad-tool-content { display: none; }
+    .ad-tool-content.active { display: block; }
+    
+    /* NEW: Styles for Profile Dropdown */
+    #profile-dropdown {
+        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-sand/40 text-ink">
+
+  <!-- Header / Navigation -->
+  <header class="sticky top-0 z-50 bg-white/70 backdrop-blur border-b border-black/5">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2 nav-link" data-target="home-page">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-clay">
+          <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="font-extrabold text-lg">AdBuyer AI</span>
+      </a>
+      <button id="mobileBtn" class="md:hidden p-2 rounded-lg border" aria-label="Open menu">☰</button>
+      <ul id="navLinks" class="hidden md:flex items-center gap-6 font-medium">
+        <li><a class="hover:text-clay nav-link-scroll" href="#about" data-target="home-page" data-section="about">About</a></li>
+        <li><a class="hover:text-clay nav-link-scroll" href="#features" data-target="home-page" data-section="features">Features</a></li>
+        <li><a class="hover:text-clay nav-link-scroll" href="#how-it-works" data-target="home-page" data-section="how-it-works">Process</a></li>
+        <li><a class="hover:text-clay nav-link-scroll" href="#team" data-target="home-page" data-section="team">Team</a></li>
+        <li><a class="hover:text-clay nav-link-scroll" href="#faq" data-target="home-page" data-section="faq">FAQ</a></li>
+        <li><a class="hover:text-clay nav-link" href="#" data-target="help-page">Help</a></li>
+        <li><a class="hover:text-clay nav-link-scroll" href="#contact" data-target="home-page" data-section="contact">Contact</a></li>
+      </ul>
+      <div class="hidden md:flex items-center gap-3">
+        <div id="auth-buttons" class="flex items-center gap-3">
+            <a class="btn px-4 py-2 rounded-full border nav-link" href="#" data-target="auth-page" data-auth-tab="login">Log in</a>
+            <a class="btn px-4 py-2 rounded-full text-white bg-clay nav-link" href="#" data-target="auth-page" data-auth-tab="signup">Try It Now</a>
+        </div>
+        <div class="relative">
+            <div id="user-profile-icon" class="hidden items-center justify-center w-10 h-10 rounded-full bg-sage text-white font-bold text-lg cursor-pointer">
+            </div>
+            <div id="profile-dropdown" class="hidden absolute top-full right-0 mt-2 w-48 bg-white rounded-lg shadow-soft border p-2 origin-top-right">
+                <a href="#" id="dropdown-logout-btn" class="flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-sand/50 rounded-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    Logout
+                </a>
+            </div>
+        </div>
+      </div>
+    </nav>
+    <div id="mobileMenu" class="md:hidden hidden px-4 pb-3 border-t bg-white">
+        <a class="block py-2 nav-link-scroll" href="#about" data-target="home-page" data-section="about">About</a>
+        <a class="block py-2 nav-link-scroll" href="#features" data-target="home-page" data-section="features">Features</a>
+        <a class="block py-2 nav-link-scroll" href="#how-it-works" data-target="home-page" data-section="how-it-works">Process</a>
+        <a class="block py-2 nav-link-scroll" href="#team" data-target="home-page" data-section="team">Team</a>
+        <a class="block py-2 nav-link-scroll" href="#faq" data-target="home-page" data-section="faq">FAQ</a>
+        <a class="block py-2 nav-link" href="#" data-target="help-page">Help</a>
+        <a class="block py-2 nav-link-scroll" href="#contact" data-target="home-page" data-section="contact">Contact</a>
+      <div id="mobile-auth-buttons" class="flex gap-2 pt-2">
+        <a class="flex-1 btn px-4 py-2 rounded-full border text-center nav-link" href="#" data-target="auth-page" data-auth-tab="login">Log in</a>
+        <a class="flex-1 btn px-4 py-2 rounded-full text-white bg-clay text-center nav-link" href="#" data-target="auth-page" data-auth-tab="signup">Try</a>
+      </div>
+      <div id="mobile-user-profile" class="hidden items-center gap-3 pt-2">
+         <div class="w-10 h-10 rounded-full bg-sage text-white font-bold text-lg flex items-center justify-center">
+            </div>
+         <span class="font-semibold">Welcome!</span>
+      </div>
+    </div>
+  </header>
+   
+  <!-- Home page -->
+   <main id="home-page" class="page active">
+    
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 doodle opacity-70"></div>
+      <div class="max-w-7xl mx-auto px-6 py-20 lg:py-28 grid lg:grid-cols-2 gap-10 items-center">
+        <div data-aos="fade-right" class="space-y-6">
+          <span class="inline-flex items-center gap-2 text-sm font-semibold bg-white/70 border rounded-full px-3 py-1">
+            <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span> Fast • Free • AI-Powered
+          </span>
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl leading-tight">
+            Create <span class="text-clay">Stunning Ads</span> in Seconds, Not Hours.
+          </h1>
+          <p id="hero-caption" class="text-lg text-ink/80 max-w-prose min-h-[84px]">Instantly create professional, eye-catching ads and visuals tailored to your business with just one click.</p>
+          <div class="flex flex-wrap gap-3">
+            <button class="btn bg-clay text-white px-6 py-3 rounded-full nav-link" data-target="auth-page" data-auth-tab="signup">Start Free</button>
+            <button class="btn border px-6 py-3 rounded-full" onclick="openDemo()">See it in action</button>
+          </div>
+          <div class="flex items-center gap-4 pt-2 text-sm text-ink/70">
+            <div class="flex -space-x-2">
+              <img class="w-8 h-8 rounded-full border" src="https://i.pravatar.cc/32?img=11" alt="user"/>
+              <img class="w-8 h-8 rounded-full border" src="https://i.pravatar.cc/32?img=22" alt="user"/>
+              <img class="w-8 h-8 rounded-full border" src="https://i.pravatar.cc/32?img=33" alt="user"/>
+            </div>
+            <span>Trusted by 300+ creators & teams</span>
+          </div>
+        </div>
+        <div data-aos="fade-left" class="relative">
+          <div class="absolute -top-10 -left-8 w-24 h-24 rounded-3xl bg-blush/60 animate-floaty"></div>
+          <div class="absolute -bottom-12 -right-10 w-32 h-32 rounded-[2rem] bg-sage/50 animate-floaty" style="animation-delay: .8s"></div>
+          <div class="card bg-white shadow-soft p-4 lg:p-6 relative">
+            <div class="border rounded-xl overflow-hidden">
+              <img src="{{ url_for('static', filename='images/main_landing_page2.jpeg') }}" alt="dashboard" class="w-full h-64 object-cover"/>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mt-4">
+              <div id="thumb-0" class="thumbnail-card card bg-sand p-2 text-center active">
+                <img src="{{ url_for('static', filename='images/ad_copy_image.jpg') }}" alt="Ad Copy Thumbnail" class="rounded-lg w-full h-full object-cover">
+              </div>
+              <div id="thumb-1" class="thumbnail-card card bg-sand p-2 text-center inactive">
+                 <img src="{{ url_for('static', filename='images/marketing_strategy_main_landing_image.jpg') }}" alt="Banners Thumbnail" class="rounded-lg w-full h-full object-cover">
+              </div>
+              <div id="thumb-2" class="thumbnail-card card bg-sand p-2 text-center inactive">
+                 <img src="{{ url_for('static', filename='images/target_audience_main_landing_image.jpg') }}" alt="Audience Thumbnail" class="rounded-lg w-full h-full object-cover">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-16 lg:py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+        <div data-aos="fade-up" class="order-2 lg:order-1">
+          <h2 class="font-display text-3xl sm:text-4xl">What is <span class="text-sage">AdBuyer AI</span>?</h2>
+          <p class="mt-4 text-lg text-ink/80">We empower small businesses to create high-performing online ads without the need for a large marketing team or budget. Our AI-driven platform simplifies the entire ad creation process.</p>
+          <ul class="mt-6 space-y-4">
+            <li class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-sage flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <div><strong>Automated Creativity</strong><br><span class="text-ink/70">Generate dozens of ad variations in seconds, from text copy to eye-catching visuals.</span></div>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-sage flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <div><strong>Data-Driven Strategy</strong><br><span class="text-ink/70">Leverage AI to predict the best marketing strategies and identify your most profitable target audience.</span></div>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-sage flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <div><strong>Free & Cost-Effective</strong><br><span class="text-ink/70">Create ads at zero cost — no agencies, no expensive tools. Get professional-quality results instantly.</span></div>
+            </li>
+          </ul>
+        </div>
+        <div data-aos="fade" class="order-1 lg:order-2">
+          <div class="card bg-sage shadow-soft p-6 grid sm:grid-cols-2 gap-4">
+            <img class="rounded-xl object-cover w-full h-48" src="{{ url_for('static', filename='images/about(1).jpg') }}" alt="creative"/>
+            <img class="rounded-xl object-cover w-full h-48" src="{{ url_for('static', filename='images/about(2).jpg') }}" alt="analytics"/>
+            <img class="rounded-xl object-cover w-full h-48" src="https://images.unsplash.com/photo-1553877522-43269d4ea984?q=80&w=1400&auto=format&fit=crop" alt="design"/>
+            <img class="rounded-xl object-cover w-full h-48" src="{{ url_for('static', filename='images/about(4).jpg') }}" alt="data strategy"/>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Choose Us Section images part -->
+    <section class="py-16 bg-white">
+      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+        <div class="bg-clay shadow-soft p-4 lg:p-6 rounded-2xl" data-aos="fade-right">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="relative overflow-hidden rounded-xl group">
+              <img src="{{ url_for('static', filename='images/creativity_image.jpg') }}" class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105" alt="Creativity">
+              <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition duration-300"></div>
+              <span class="absolute bottom-2 left-2 text-white font-semibold text-sm opacity-0 group-hover:opacity-100 transition duration-300">Creativity</span>
+            </div>
+            <div class="relative overflow-hidden rounded-xl group">
+              <img src="{{ url_for('static', filename='images/cutting_edge_ai.jpg') }}" class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105" alt="AI">
+              <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition duration-300"></div>
+              <span class="absolute bottom-2 left-2 text-white font-semibold text-sm opacity-0 group-hover:opacity-100 transition duration-300">AI</span>
+            </div>
+            <div class="relative overflow-hidden rounded-xl group">
+              <img src="{{ url_for('static', filename='images/strategy_image.jpg') }}" class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105" alt="Strategy">
+              <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition duration-300"></div>
+              <span class="absolute bottom-2 left-2 text-white font-semibold text-sm opacity-0 group-hover:opacity-100 transition duration-300">Strategy</span>
+            </div>
+            <div class="relative overflow-hidden rounded-xl group">
+              <img src="{{ url_for('static', filename='images/marketing_image.jpg') }}" class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105" alt="Marketing">
+              <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition duration-300"></div>
+              <span class="absolute bottom-2 left-2 text-white font-semibold text-sm opacity-0 group-hover:opacity-100 transition duration-300">Marketing</span>
+            </div>
+          </div>
+        </div>
+        <div data-aos="fade-left">
+          <h2 class="font-display text-3xl sm:text-4xl mb-6">Why <span class="text-clay">Choose Us?</span></h2>
+          <p class="text-lg text-gray-700 mb-6">AdBuyer AI is more than just a tool; it's your dedicated marketing partner.</p>
+          <ul class="space-y-5 text-gray-800">
+            <li class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-clay flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <div><strong>Simplicity First</strong><br><span class="text-gray-600">Designed for business owners, not tech experts. Easy, intuitive, hassle-free.</span></div>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-clay flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <div><strong>Cutting-Edge AI</strong><br><span class="text-gray-600">The latest models ensure your ads are always fresh, relevant, and effective.</span></div>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-clay flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <div><strong>Smarter Strategy</strong><br><span class="text-gray-600">Data-backed audience, channel, and budget suggestions so you make confident decisions.</span></div>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-clay flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <div><strong>One-Click Marketing</strong><br><span class="text-gray-600">Turn your product info, images, and audience details into a ready-to-use ad package — completely free, with no cost at all.</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section id="features" class="py-16">
+      <div class="max-w-7xl mx-auto px-6 text-center">
+        <h2 class="font-display text-3xl sm:text-4xl mb-10">Features Built for Your Success</h2>
+        <div class="grid lg:grid-cols-3 gap-6">
+          <article class="card bg-white p-6 border hover:shadow-soft transition flex flex-col items-center" data-aos="fade-up">
+            <div class="w-20 h-20 rounded-full bg-white shadow-inner flex items-center justify-center mb-4">
+                <img src="https://i.pinimg.com/736x/80/2f/dc/802fdcd48adf1be0acab8283c9e0f25f.jpg" alt="AI Ad Generator Icon" class="rounded-full w-16 h-16">
+            </div>
+            <h3 class="mt-2 font-semibold text-xl">AI Ad Generator</h3>
+            <p class="text-ink/70 mt-1 flex-grow">Create compelling Ads and visuals from a simple product description.</p>
+            <button class="btn bg-clay text-white px-6 py-2 rounded-full mt-4 nav-link" data-target="ad-generator-landing-page">Generate Ad</button>
+          </article>
+          <article class="card bg-white p-6 border hover:shadow-soft transition flex flex-col items-center" data-aos="fade-up" data-aos-delay="100">
+            <div class="w-20 h-20 rounded-full bg-white shadow-inner flex items-center justify-center mb-4">
+                <img src="https://i.pinimg.com/736x/c3/dd/cb/c3ddcb2f54309d7eff5f7f0b64afb88d.jpg" alt="Marketing Strategy Icon" class="rounded-full w-16 h-16">
+            </div>
+            <h3 class="mt-2 font-semibold text-xl">Marketing Strategy</h3>
+            <p class="text-ink/70 mt-1 flex-grow">Get AI-powered recommendations for your next marketing campaign.</p>
+            <button class="btn bg-clay text-white px-6 py-2 rounded-full mt-4 nav-link" data-target="strategy-landing-page">Predict Strategy</button>
+          </article>
+          <article class="card bg-white p-6 border hover:shadow-soft transition flex flex-col items-center" data-aos="fade-up" data-aos-delay="200">
+            <div class="w-20 h-20 rounded-full bg-white shadow-inner flex items-center justify-center mb-4">
+                <img src="https://i.pinimg.com/1200x/54/df/34/54df3400d975899b538b749abcafe220.jpg" alt="Target Audience Icon" class="rounded-full w-full h-full object-cover">
+            </div>
+            <h3 class="mt-2 font-semibold text-xl">Target Audience</h3>
+            <p class="text-ink/70 mt-1 flex-grow">Identify the most profitable customer segments for your products.</p>
+            <button class="btn bg-clay text-white px-6 py-2 rounded-full mt-4 nav-link" data-target="audience-landing-page">Predict Audience</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-16 bg-white">
+      <div class="max-w-7xl mx-auto px-6 text-center">
+        <h2 class="font-display text-3xl sm:text-4xl">How We Work</h2>
+        <p class="text-lg text-ink/70 mt-2 mb-12 max-w-2xl mx-auto">Our simple process transforms your product details into ready-to-launch ad campaigns — fast, creative, and effective.</p>
+        
+        <div class="grid md:grid-cols-4 gap-8 mb-16">
+          <div><div class="w-12 h-12 mx-auto mb-3 flex items-center justify-center border-2 border-blush text-clay rounded-full font-bold">1</div><h3 class="font-semibold">Input & Ideas</h3><p class="text-ink/70 text-sm mt-1">Provide product details and goals.</p></div>
+          <div><div class="w-12 h-12 mx-auto mb-3 flex items-center justify-center border-2 border-blush text-clay rounded-full font-bold">2</div><h3 class="font-semibold">AI Generation</h3><p class="text-ink/70 text-sm mt-1">AI creates Ad from your input.</p></div>
+          <div><div class="w-12 h-12 mx-auto mb-3 flex items-center justify-center border-2 border-blush text-clay rounded-full font-bold">3</div><h3 class="font-semibold">Choose Your Next Action</h3><p class="text-ink/70 text-sm mt-1">Select audience prediction or marketing strategy, and fill a brief form if needed.</p></div>
+          <div><div class="w-12 h-12 mx-auto mb-3 flex items-center justify-center border-2 border-blush text-clay rounded-full font-bold">4</div><h3 class="font-semibold">Review & Launch</h3><p class="text-ink/70 text-sm mt-1">Check, refine, and launch your ad or strategy.</p></div>
+        </div>
+
+        <div class="card bg-sand/80 p-6">
+          <div id="how-work-tabs" class="flex flex-wrap justify-center gap-3 mb-8">
+            <button data-target="content-1" class="how-work-tab active px-5 py-2 rounded-full font-semibold text-sm">Creative Generation</button>
+            <button data-target="content-2" class="how-work-tab px-5 py-2 rounded-full font-semibold text-sm">Audience Strategy</button>
+            <button data-target="content-3" class="how-work-tab px-5 py-2 rounded-full font-semibold text-sm">Performance Insights</button>
+            <button data-target="content-4" class="how-work-tab px-5 py-2 rounded-full font-semibold text-sm">Platform Integration</button>
+          </div>
+          
+          <div id="content-1" class="how-work-content active md:grid-cols-2 gap-8 items-center text-left">
+            <div><h3 class="font-display text-2xl mb-3">AI-Powered Creative Solutions</h3><p class="text-ink/80">Our AI understands your product's essence to create compelling narratives and stunning visuals that resonate with your audience.</p></div>
+            <div class="rounded-lg overflow-hidden">
+                <img src="{{ url_for('static', filename='images/creative_gen.jpeg') }}" alt="AI generating creative ad visuals" class="w-full h-56 object-cover">
+            </div>
+          </div>
+          <div id="content-2" class="how-work-content md:grid-cols-2 gap-8 items-center text-left">
+            <div><h3 class="font-display text-2xl mb-3">Data-Driven Audience Targeting</h3><p class="text-ink/80">Our AI builds smart audience strategies using data-driven insights, so your ads reach the right people at the right time.</p></div>
+            <div class="rounded-lg overflow-hidden">
+                <img src="{{ url_for('static', filename='images/data_driven.jpeg') }}" alt="A person analyzing a target audience chart" class="w-full h-56 object-cover">
+            </div>
+          </div>
+          <div id="content-3" class="how-work-content md:grid-cols-2 gap-8 items-center text-left">
+            <div><h3 class="font-display text-2xl mb-3">Actionable Performance Insights</h3><p class="text-ink/80">Track results in real-time with AI-driven insights that help you improve campaigns and maximize ROI continuously.</p></div>
+ <div class="rounded-lg overflow-hidden">
+                <img src="{{ url_for('static', filename='images/actionable_insights.jpeg') }}" alt="A dashboard showing performance analytics and graphs" class="w-full h-56 object-cover">
+            </div>
+          </div>
+          <div id="content-4" class="how-work-content md:grid-cols-2 gap-8 items-center text-left">
+            <div><h3 class="font-display text-2xl mb-3">Seamless Platform Integration</h3><p class="text-ink/80">Your generated ads are ready to deploy. We format and tailor assets for major platforms, saving you time and technical headaches.</p></div>
+            <div class="rounded-lg overflow-hidden">
+                <img src="{{ url_for('static', filename='images/seamless.jpeg') }}" alt="Logos of various social media platforms" class="w-full h-56 object-cover">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="team" class="py-16">
+      <div class="max-w-7xl mx-auto px-6 text-center">
+        <h2 class="font-display text-3xl sm:text-4xl mb-10">Meet the team</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div class="card bg-white p-6 border hover:shadow-soft" data-aos="zoom-in"><img class="w-24 h-24 rounded-full mx-auto object-cover" src="{{ url_for('static', filename='images/aanchal.gif') }}" alt=""/><h4 class="mt-3 font-semibold">Aanchal Bafna</h4><a href="https://www.linkedin.com/in/aanchal-bafna-59b87a31b?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" class="text-ink/70 text-sm hover:text-clay">Linkdin Profile</a></div>
+          <div class="card bg-white p-6 border hover:shadow-soft" data-aos="zoom-in" data-aos-delay="100"><img class="w-24 h-24 rounded-full mx-auto object-cover" src="{{ url_for('static', filename='images/nidhi.jpeg') }}" alt=""/><h4 class="mt-3 font-semibold">Nidhi Joshi</h4><a href="https://www.linkedin.com/in/n1j08" class="text-ink/70 text-sm hover:text-clay">Linkdin Profile</a></div>
+          <div class="card bg-white p-6 border hover:shadow-soft" data-aos="zoom-in" data-aos-delay="200"><img class="w-24 h-24 rounded-full mx-auto object-cover" src="{{ url_for('static', filename='images/akansha.jpeg') }}" alt=""/><h4 class="mt-3 font-semibold">Akansha Gupta </h4><a href="https://www.linkedin.com/in/akansha-gupta-b649a2216/" class="text-ink/70 text-sm hover:text-clay">Linkdin Profile</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->  
+    <section id="faq" class="py-16 bg-white">
+      <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-12" data-aos="fade-up">
+        <div class="md:col-span-1">
+          <h2 class="font-display text-4xl font-bold">FAQs</h2>
+          <p class="text-ink/70 mt-6">
+            Everything you need to know before generating an Ad. 
+            Can't find the answers to your questions?
+          </p>
+          <a href="#contact" data-target="home-page" data-section="contact" class="nav-link-scroll mt-4 inline-block px-4 py-2 bg-clay text-white rounded-lg shadow hover:bg-clay/80 transition">
+              Email us
+          </a>
+        </div>
+        <div class="md:col-span-2 space-y-4" id="faq-accordion">
+          <div class="faq-item card bg-sand/80 p-5" data-aos="fade-up" data-aos-delay="100">
+            <div class="faq-question flex justify-between items-center cursor-pointer">
+              <h3 class="font-semibold">Can AdBuyer AI create both captions and images for my ads?</h3>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+            <div class="faq-answer pt-2 text-ink/80"><p>Yes! It generates catchy ad captions and matching visuals in seconds.</p></div>
+          </div>
+          <div class="faq-item card bg-sand/80 p-5" data-aos="fade-up" data-aos-delay="150">
+            <div class="faq-question flex justify-between items-center cursor-pointer">
+              <h3 class="font-semibold">Is AdBuyer AI free to use?</h3>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+            <div class="faq-answer pt-2 text-ink/80"><p>Absolutely, it’s free with no hidden charges or setup costs.</p></div>
+          </div>
+          <div class="faq-item card bg-sand/80 p-5" data-aos="fade-up" data-aos-delay="200">
+            <div class="faq-question flex justify-between items-center cursor-pointer">
+              <h3 class="font-semibold">Who can use AdBuyer AI?</h3>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+            <div class="faq-answer pt-2 text-ink/80"><p>Anyone from small business owners to freelancers — no technical skills required.</p></div>
+          </div>
+          <div class="faq-item card bg-sand/80 p-5" data-aos="fade-up" data-aos-delay="250">
+            <div class="faq-question flex justify-between items-center cursor-pointer">
+              <h3 class="font-semibold">How long does it take to make an ad?</h3>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+            <div class="faq-answer pt-2 text-ink/80"><p>Just a few seconds! Enter your product details and your ad is ready instantly.</p></div>
+          </div>
+          <div class="faq-item card bg-sand/80 p-5" data-aos="fade-up" data-aos-delay="300">
+            <div class="faq-question flex justify-between items-center cursor-pointer">
+              <h3 class="font-semibold">How is this different from a marketing agency?</h3>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+            <div class="faq-answer pt-2 text-ink/80"><p>Unlike agencies, AdBuyer AI is instant, free, and always available.</p></div>
+          </div>
+          <div class="faq-item card bg-sand/80 p-5" data-aos="fade-up" data-aos-delay="350">
+            <div class="faq-question flex justify-between items-center cursor-pointer">
+              <h3 class="font-semibold">Can I download the ads after creating them?</h3>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+            <div class="faq-answer pt-2 text-ink/80"><p>Yes. You can easily download your captions, banners, and strategies.</p></div>
+          </div>
+          <div class="faq-item card bg-sand/80 p-5" data-aos="fade-up" data-aos-delay="400">
+            <div class="faq-question flex justify-between items-center cursor-pointer">
+              <h3 class="font-semibold">Do I need to upload images, or will AI create them?</h3>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+            <div class="faq-answer pt-2 text-ink/80"><p>Yes, you need to upload your product image — the AI will use it to design your ad banner.</p></div>
+          </div>
+          <div class="faq-item card bg-sand/80 p-5" data-aos="fade-up" data-aos-delay="450">
+            <div class="faq-question flex justify-between items-center cursor-pointer">
+              <h3 class="font-semibold">Will AdBuyer AI suggest the best platform for my product?</h3>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+            <div class="faq-answer pt-2 text-ink/80"><p>Yes, it guides you on where to post (like Instagram, Facebook, etc.) for best results.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Updates Section -->
+    <section id="Updates" class="py-16">
+      <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center card bg-white p-8 shadow-soft" data-aos="zoom-in-up">
+        <div>
+            <h2 class="font-display text-3xl font-bold text-ink">Subscribe to our updates</h2>
+            <p class="text-ink/70 mt-2">Stay informed about AdBuyer AI’s journey, project progress, and upcoming features. Enter your email to get notified about our latest developments.</p>
+            <form id="subscribe-form" class="mt-6 flex flex-col sm:flex-row gap-2">
+              <input id="subscribe-email" type="email" placeholder="Email address..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-clay">
+              <button type="submit" class="btn bg-clay text-white px-6 py-3 rounded-lg font-semibold">Subscribe</button>
+            </form>
+        </div>
+        <div class="hidden md:flex justify-center">
+            <div class="bg-sand w-full h-64 rounded-lg">
+                <img src="{{ url_for('static', filename='images/subscribe_image.jpeg') }}" alt="A person subscribing to a newsletter" class="w-full h-full object-cover rounded-lg">
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-6" data-aos="fade-up">
+            <div class="text-center mb-12">
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-ink">Contact Us</h2>
+                <p class="text-lg text-ink/70 mt-2 max-w-2xl mx-auto">Have questions? We'd love to hear from you. Reach out and we'll get back to you shortly.</p>
+            </div>
+            <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 card bg-sand/80 p-8" data-aos="fade-up" data-aos-delay="200">
+                <div>
+                    <h3 class="font-display text-2xl font-bold">Let's Start a Conversation</h3>
+                    <p class="text-ink/70 mb-6">Fill out the form below and our team will get back to you.</p>
+              <!-- Go to this section around line 627 -->
+<form id="contact-form" action="#" method="POST" class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- ADDED Tailwind classes back -->
+        <input id="contact-name" type="text" placeholder="Your Name" class="w-full px-4 py-3 border border-ink/20 rounded-lg bg-white/50 focus:outline-none focus:ring-2 focus:ring-clay">
+        <!-- ADDED Tailwind classes back -->
+        <input id="contact-email" type="email" placeholder="Your Email" class="w-full px-4 py-3 border border-ink/20 rounded-lg bg-white/50 focus:outline-none focus:ring-2 focus:ring-clay">
+    </div>
+    <!-- ADDED Tailwind classes back -->
+    <input id="contact-subject" type="text" placeholder="Subject" class="w-full px-4 py-3 border border-ink/20 rounded-lg bg-white/50 focus:outline-none focus:ring-2 focus:ring-clay">
+    <!-- ADDED Tailwind classes back -->
+    <textarea id="contact-message" rows="4" placeholder="Your Message" class="w-full px-4 py-3 border border-ink/20 rounded-lg bg-white/50 focus:outline-none focus:ring-2 focus:ring-clay"></textarea>
+    <button type="submit" class="btn bg-sage text-white px-6 py-3 rounded-full font-bold">Send Message</button>
+</form>
+                </div>
+                <div>
+                    <h3 class="font-display text-2xl font-bold">Get in Touch</h3>
+                    <p class="text-ink/70 mb-6">Find us at our office or through our contact details below.</p>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-3"><div class="text-clay mt-1">📍</div><div><h4 class="font-semibold">Address</h4><p class="text-ink/70"> Santacruz East, Mumbai, India</p></div></div>
+                        <div class="flex items-start space-x-3"><div class="text-clay mt-1">📧</div><div><h4 class="font-semibold">Email</h4><p class="text-ink/70">adbuyers2025@gmail.com</p></div></div>
+                        <div class="flex items-start space-x-3"><div class="text-clay mt-1">📞</div><div><h4 class="font-semibold">Phone</h4><p class="text-ink/70">+91 7690888427</p></div></div>
+                        <div class="flex items-start space-x-3"><div class="text-clay mt-1">🕒</div><div><h4 class="font-semibold">Hours</h4><p class="text-ink/70">Mon - Fri: 9AM - 6PM</p></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+ 
+
+  <!-- Auth Pages -->
+  
+  <main id="inspiration-page" class="page py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold text-ink">Inspiration Gallery</h1>
+          <p class="text-ink/70 mt-2">Latest generated ads from all users.</p>
+        </div>
+        <button id="refresh-gallery-btn" class="btn bg-ink text-white px-4 py-2 rounded-lg">Refresh</button>
+      </div>
+      <div id="inspiration-grid" class="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    </div>
+  </main>
+  <main id="auth-page" class="page py-16 lg:py-20">
+    <div class="container mx-auto max-w-lg px-4">
+        <div id="signup-form-container" class="auth-form-container">
+            <div class="card bg-white p-8 md:p-12 shadow-soft">
+                <h2 class="font-display text-3xl text-center font-bold text-ink">Create an account</h2>
+                <p class="text-center text-ink/70 mt-2 mb-8">Already have an account? <a href="#" class="font-semibold text-clay hover:underline auth-toggle-link" data-target="login">Log in</a></p>
+                <form class="space-y-4">
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <input id="signup-firstname" type="text" placeholder="First name" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay">
+                        <input id="signup-lastname" type="text" placeholder="Last name" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay">
+                    </div>
+                    <input id="signup-email" type="email" placeholder="Email" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay">
+                    <input type="tel" placeholder="Phone Number" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay">
+                    <select class="w-full p-3 border rounded-lg bg-white text-ink/70 focus:ring-2 focus:ring-clay">
+                        <option>Select Organization</option>
+                        <option>Startup</option>
+                        <option>Agency</option>
+                        <option>Enterprise</option>
+                    </select>
+                    <input  id="signup-password" type="password" placeholder="Enter your password" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay">
+                    <input id="signup-confirm-password" type="password" placeholder="Confirm password" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay">
+                    <button type="submit" class="w-full btn bg-clay text-white font-bold p-3 rounded-lg text-lg">Create account</button>
+                    <div class="relative text-center my-4"><span class="absolute top-1/2 left-0 w-full h-px bg-gray-200"></span><span class="relative bg-white px-3 text-sm text-gray-500">Or register with</span></div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                         <a href="{{ url_for('home') }}#" class="w-full btn bg-white border font-semibold p-3 rounded-lg flex items-center justify-center gap-2">
+    <!-- This SVG is the Google Logo -->
+    <svg class="w-5 h-5" viewBox="0 0 48 48">
+        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"></path>
+        <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"></path>
+        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"></path>
+        <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.574l6.19,5.238C42.022,35.132,44,30.022,44,24C44,22.659,43.862,21.35,43.611,20.083z"></path>
+    </svg> 
+    Google
+</a>
+                         <button type="button" class="w-full btn bg-white border font-semibold p-3 rounded-lg flex items-center justify-center gap-2"><svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M17.22,3.47a.86.86,0,0,0-.47.14.89.89,0,0,0-.41.75,3.54,3.54,0,0,0,.11.89,3.37,3.37,0,0,0,.3.69,1.5,1.5,0,0,1,.24.31,1.29,1.29,0,0,1,.13.38.78.78,0,0,1,0,.47.7.7,0,0,1-.25.52,1,1,0,0,1-.62.24H16a2.41,2.41,0,0,1-1.67-.62,4.35,4.35,0,0,1-1.2-1.63,6.9,6.9,0,0,1-.46-2.52,6.18,6.18,0,0,1,1.15-4A5.33,5.33,0,0,1,17.22,3.47ZM12,24A12,12,0,1,1,24,12,12,12,0,0,1,12,24Zm6.1-5.46a7.1,7.1,0,0,0,1.35-4.22c0-3.34-2.18-5.74-5-5.74-2.29,0-4.43,2-4.43,4.73,0,1.52.59,3.34,1.75,4.38a4.41,4.41,0,0,0,3.31,1.39A7.29,7.29,0,0,0,18.1,18.54Z"></path></svg> Apple</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- login form -->
+        <div id="login-form-container" class="auth-form-container">
+            <div class="card bg-white p-8 md:p-12 shadow-soft">
+                 <h2 class="font-display text-3xl text-center font-bold text-ink">Welcome Back</h2>
+                 <p class="text-center text-ink/70 mt-2 mb-8">Don't have an account? <a href="#" class="font-semibold text-clay hover:underline auth-toggle-link" data-target="signup">Sign up</a></p>
+                <form class="space-y-5" id="login-form">
+                    <input id="login-email" type="email" placeholder="Email" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay">
+                    <input id="login-password" type="password" placeholder="Enter your password" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay">
+                    <div class="flex justify-between items-center text-sm">
+                        <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 text-clay rounded focus:ring-clay"> Remember me</label>
+                        <a href="#" class="font-semibold text-clay hover:underline">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="w-full btn bg-clay text-white font-bold p-3 rounded-lg text-lg">Login</button>
+                     <div class="relative text-center my-4"><span class="absolute top-1/2 left-0 w-full h-px bg-gray-200"></span><span class="relative bg-white px-3 text-sm text-gray-500">Or login with</span></div>
+                     <div class="grid sm:grid-cols-2 gap-4">
+                         <a href="{{ url_for('home') }}#" class="w-full btn bg-white border font-semibold p-3 rounded-lg flex items-center justify-center gap-2">
+    <!-- This SVG is the Google Logo -->
+    <svg class="w-5 h-5" viewBox="0 0 48 48">
+        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"></path>
+        <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"></path>
+        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"></path>
+        <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.574l6.19,5.238C42.022,35.132,44,30.022,44,24C44,22.659,43.862,21.35,43.611,20.083z"></path>
+    </svg> 
+     Google
+</a>
+                         <button type="button" class="w-full btn bg-white border font-semibold p-3 rounded-lg flex items-center justify-center gap-2"><svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M17.22,3.47a.86.86,0,0,0-.47.14.89.89,0,0,0-.41.75,3.54,3.54,0,0,0,.11.89,3.37,3.37,0,0,0,.3.69,1.5,1.5,0,0,1,.24.31,1.29,1.29,0,0,1,.13.38.78.78,0,0,1,0,.47.7.7,0,0,1-.25.52,1,1,0,0,1-.62.24H16a2.41,2.41,0,0,1-1.67-.62,4.35,4.35,0,0,1-1.2-1.63,6.9,6.9,0,0,1-.46-2.52,6.18,6.18,0,0,1,1.15-4A5.33,5.33,0,0,1,17.22,3.47ZM12,24A12,12,0,1,1,24,12,12,12,0,0,1,12,24Zm6.1-5.46a7.1,7.1,0,0,0,1.35-4.22c0-3.34-2.18-5.74-5-5.74-2.29,0-4.43,2-4.43,4.73,0,1.52.59,3.34,1.75,4.38a4.41,4.41,0,0,0,3.31,1.39A7.29,7.29,0,0,0,18.1,18.54Z"></path></svg> Apple</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+  </main>
+
+  <!-- Help Page -->
+  <main id="help-page" class="page bg-white py-16 lg:py-20">
+    <div class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <header class="text-center mb-10">
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-gray-900">Help & Support</h1>
+            <h2 class="text-2xl sm:text-3xl font-semibold text-gray-700 mt-6">How can we help?</h2>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+            <div class="bg-white border border-gray-200 p-8 rounded-xl shadow-sm flex flex-col items-center text-center transition hover:shadow-lg hover:-translate-y-1">
+                <div class="flex-shrink-0 mb-6">
+                    <div class="w-20 h-20 rounded-full border-2 border-clay flex items-center justify-center">
+                        <svg class="w-10 h-10 text-clay" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" />
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-800 mb-2">FAQ</h3>
+                <p class="text-gray-600 mb-6">Find answers to frequently asked questions.</p>
+                <a href="#faq" class="btn nav-link-scroll mt-auto w-full max-w-xs bg-clay text-white font-semibold py-3 px-6 rounded-lg inline-block text-center" data-target="home-page" data-section="faq">View FAQ</a>
+            </div>
+            <div class="bg-white border border-gray-200 p-8 rounded-xl shadow-sm flex flex-col items-center text-center transition hover:shadow-lg hover:-translate-y-1">
+                <div class="flex-shrink-0 mb-6">
+                    <div class="w-20 h-20 rounded-full border-2 border-clay flex items-center justify-center">
+                        <svg class="w-10 h-10 text-clay" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6-2.292m0 0V21M12 6.042A8.967 8.967 0 0 1 18 3.75m-6 2.292A8.967 8.967 0 0 0 6 3.75" />
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-800 mb-2">User Guide</h3>
+                <p class="text-gray-600 mb-6">Step-by-step guides and tutorials to help you use AdBuyer AI. Here you'll find detailed instructions on how to use our features.</p>
+                <button id="guideBtn" class="btn mt-auto w-full max-w-xs bg-clay text-white font-semibold py-3 px-6 rounded-lg">View Guide</button>
+            </div>
+            <div class="bg-white border border-gray-200 p-8 rounded-xl shadow-sm flex flex-col items-center text-center transition hover:shadow-lg hover:-translate-y-1">
+                 <div class="flex-shrink-0 mb-6">
+                    <div class="w-20 h-20 rounded-full border-2 border-clay flex items-center justify-center">
+                        <svg class="w-10 h-10 text-clay" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-800 mb-2">Contact Support</h3>
+                <p class="text-gray-600 mb-6">Reach out to our support team for personalized assistance.</p>
+                <div class="space-y-2 text-gray-700 mb-8">
+                    <p>Email: adbuyers2025@gmail.com</p>
+                    <p>Phone: +91 7690888427</p>
+                </div>
+                <a href="#contact" class="btn nav-link-scroll mt-auto w-full max-w-xs inline-block text-center bg-clay text-white font-semibold py-3 px-6 rounded-lg" data-target="home-page" data-section="contact">Contact Us</a>
+            </div>
+            <div class="bg-white border border-gray-200 p-8 rounded-xl shadow-sm flex flex-col items-center text-center transition hover:shadow-lg hover:-translate-y-1">
+                <div class="flex-shrink-0 mb-6">
+                    <div class="w-20 h-20 rounded-full border-2 border-clay flex items-center justify-center">
+                       <svg class="w-10 h-10 text-clay" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03 8.25 9-8.25s9-3.694 9 8.25Z" />
+                       </svg>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-800 mb-2">Feedback & Suggestions</h3>
+                <p class="text-gray-600 mb-6 w-full">Share your feedback and suggestion to improve AdBuyer AI.</p>
+                <form id="feedbackForm" class="w-full space-y-4 text-left">
+                    <div>
+                        <input id="feedbackTitle" type="text" placeholder="Title" class="w-full p-3 bg-gray-100 border border-gray-200 rounded-lg focus:ring-2 focus:ring-clay focus:border-clay transition">
+                    </div>
+                    <div>
+                        <textarea id="feedbackThought" placeholder="Your Thought" rows="4" class="w-full p-3 bg-gray-100 border border-gray-200 rounded-lg focus:ring-2 focus:ring-clay focus:border-clay transition"></textarea>
+                    </div>
+                </form>
+                <button id="saveBtn" class="btn mt-8 w-full max-w-xs bg-clay text-white font-semibold py-3 px-6 rounded-lg">Save</button>
+            </div>
+        </div>
+    </div>
+  </main>
+  
+<!-- User Guide Page (Reordered) -->
+  <main id="user-guide-page" class="page bg-white py-16 lg:py-20">
+    <div class="container mx-auto max-w-4xl px-4">
+        <header class="text-center mb-12">
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-gray-900">AdBuyer AI User Guide</h1>
+            <p class="text-lg text-ink/70 mt-4 max-w-2xl mx-auto">Welcome! Here's everything you need to know to get started and create amazing ads.</p>
+        </header>
+
+        <div class="space-y-12 text-left">
+            <!-- Section 1: Getting Started -->
+            <section>
+                <h2 class="font-display text-2xl font-bold text-ink border-b-2 border-clay pb-2 mb-4">1. Getting Started: Sign Up & Log In</h2>
+                <div class="space-y-4 text-ink/80">
+                    <p>Creating an account is your first step. You can sign up using your email and a password, or for even faster access, use your existing Google account.</p>
+                    <ul class="list-disc list-inside space-y-2 pl-4">
+                        <li><strong>Email Sign Up:</strong> Click "Try It Now", fill in your details, and click "Create account".</li>
+                        <li><strong>Google Sign In:</strong> Click the "Google" button on the sign-up or log-in page to securely log in with your Google account.</li>
+                        <li>Once you're logged in, you'll see a profile icon in the top-right corner and gain access to all our powerful AI tools.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Section 2: Creating an Ad -->
+            <section>
+                <h2 class="font-display text-2xl font-bold text-ink border-b-2 border-clay pb-2 mb-4">2. Creating Your First Ad</h2>
+                <div class="space-y-4 text-ink/80">
+                    <p>Our main feature is the AI Ad Generator. It's a simple multi-step process to turn your product idea into a ready-to-use ad.</p>
+                    <ol class="list-decimal list-inside space-y-3 pl-4">
+                        <li><strong>Navigate:</strong> After logging in, you'll be taken to the Ad Generator tool. You can also get there by clicking "Generate Ad" on the homepage.</li>
+                        <li><strong>Step 1: Product Details:</strong> Enter your product's name and a clear, concise description. The more detail you provide, the better the AI's output will be.</li>
+                        <li><strong>Step 2: Ad Goals:</strong> Tell the AI what you want to achieve. Are you trying to make sales, get website traffic, or just build awareness?</li>
+                        <li><strong>Step 3: Style & Audience:</strong> Choose the tone of voice for your ad (e.g., Professional, Witty) and describe your target audience.</li>
+                        <li><strong>Step 4: Platform:</strong> Select the social media platforms where you plan to run your ad (e.g., Facebook, Instagram).</li>
+                        <li><strong>Generate:</strong> Click "Finish & Generate". Our AI will create a complete ad for you, which you can then download.</li>
+                    </ol>
+                </div>
+            </section>
+            
+            <!-- SECTION MOVED UP and RENUMBERED to 3 -->
+            <section>
+                <h2 class="font-display text-2xl font-bold text-ink border-b-2 border-clay pb-2 mb-4">3. Building a Marketing Strategy</h2>
+                 <div class="space-y-4 text-ink/80">
+                    <p>The AI Marketing Strategist gives you a high-level plan for your marketing efforts. It's perfect for when you need a clear direction for your campaigns.</p>
+                    <ul class="list-disc list-inside space-y-2 pl-4">
+                        <li><strong>Navigate:</strong> Go to the Marketing Strategy page from the homepage features section.</li>
+                        <li><strong>Select a Goal:</strong> Choose your primary objective from the dropdown (e.g., Increase Sales, Build Brand Awareness). The AI will tailor the strategy to this goal.</li>
+                        <li><strong>Provide Context:</strong> Fill in your product description, who your target audience is, and your monthly budget.</li>
+                        <li><strong>Predict Strategy:</strong> Click the "Predict Strategy" button.</li>
+                        <li><strong>Review Your Plan:</strong> The AI will generate a complete plan that includes a budget allocation, key initiatives (the actions you should take), and KPIs (how to measure your success).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SECTION RENUMBERED to 4 -->
+            <section>
+                <h2 class="font-display text-2xl font-bold text-ink border-b-2 border-clay pb-2 mb-4">4. Predicting Your Target Audience</h2>
+                 <div class="space-y-4 text-ink/80">
+                    <p>Not sure who to target with your ads? The AI Audience Predictor can help. Navigate to this tool from the homepage or the "What's Next" section after generating an ad.</p>
+                    <ul class="list-disc list-inside space-y-2 pl-4">
+                        <li>Simply enter a detailed product description.</li>
+                        <li>Click "Predict Audience".</li>
+                        <li>The AI will generate detailed customer personas, including their values and likely social media platforms, giving you a clear idea of who to target.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <div class="text-center mt-16">
+            <a href="#" class="btn bg-clay text-white font-semibold py-3 px-8 rounded-lg nav-link" data-target="help-page">Back to Help & Support</a>
+        </div>
+    </div>
+  </main>
+
+  <!-- Ad Generator Landing Page -->
+  <main id="ad-generator-landing-page" class="page">
+    <section class="py-20 md:py-28">
+      <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+        <div class="text-center md:text-left" data-aos="fade-right">
+          <h1 class="font-display text-4xl md:text-6xl text-ink leading-tight mb-4">Create High-Converting Ads, <span class="text-clay">Effortlessly.</span></h1>
+          <p class="text-xl text-ink/80 mb-8">Just describe your product and goals. Our AI handles the rest, from compelling Ad to platform-optimized visuals.</p>
+          <button class="btn bg-clay text-white font-bold px-8 py-4 rounded-full text-lg nav-link" data-target="ad-generator-tool-page">Create a New Ad</button>
+        </div>
+        <div class="flex justify-center items-center p-8 bg-sand rounded-2xl shadow-soft" data-aos="fade-left">
+          <img src="{{ url_for('static', filename='images/ad_generate_landing_page_image.jpg') }}" alt="Ad Creatives" class="rounded-lg shadow-xl">
+        </div>
+      </div>
+    </section>
+    <section class="bg-white py-20" data-aos="fade-up">
+      <div class="max-w-7xl mx-auto px-6 text-center">
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-ink mb-12">From Idea to Impact in 3 Simple Steps</h2>
+        <div class="grid md:grid-cols-3 gap-8 text-left">
+          <div class="bg-sand/50 p-8 rounded-2xl border border-black/5" data-aos="fade-up" data-aos-delay="100"><div class="text-3xl font-bold text-clay/40 mb-4">01</div><h3 class="text-xl font-bold text-ink mb-2">Provide Product Details</h3><p class="text-ink/70">Tell us about your product, its name, and key features. Upload an image to get started.</p></div>
+          <div class="bg-sand/50 p-8 rounded-2xl border border-black/5" data-aos="fade-up" data-aos-delay="200"><div class="text-3xl font-bold text-clay/40 mb-4">02</div><h3 class="text-xl font-bold text-ink mb-2">Define Your Goals</h3><p class="text-ink/70">Select your campaign objective and the tone of voice you want to convey in your ads.</p></div>
+          <div class="bg-sand/50 p-8 rounded-2xl border border-black/5" data-aos="fade-up" data-aos-delay="300"><div class="text-3xl font-bold text-clay/40 mb-4">03</div><h3 class="text-xl font-bold text-ink mb-2">Generate & Launch</h3><p class="text-ink/70">Our AI generates a ready-to-use ad. Download and launch with the right strategy and audience.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="bg-clay text-white py-20" data-aos="fade">
+      <div class="max-w-4xl mx-auto px-6 text-center"><p class="font-display text-2xl md:text-3xl italic mb-6">"The AI Ad Generator is a game-changer. We used to spend days on photoshoots. Now we create an entire campaign from a single photo in 15 minutes."</p><p class="font-bold text-lg text-sand">Jenna Thompson</p><p class="text-sand/80">E-commerce Manager at StyleSphere</p></div>
+    </section>
+    <section class="py-24 text-center" data-aos="zoom-in">
+        <div class="container mx-auto px-6">
+            <h2 class="font-display text-3xl md:text-4xl font-bold text-ink mb-4">Ready to Get Started?</h2>
+            <p class="text-lg text-ink/70 max-w-2xl mx-auto mb-8">Your next breakthrough campaign is just one click away.</p>
+            <button class="btn bg-clay text-white font-bold px-10 py-4 rounded-full text-xl nav-link" data-target="ad-generator-tool-page">Create a New Ad</button>
+        </div>
+    </section>
+  </main>
+  
+  <!-- Strategy Landing Page -->
+  <main id="strategy-landing-page" class="page">
+     <section class="py-20 md:py-28">
+      <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+        <div class="text-center md:text-left" data-aos="fade-right">
+          <h1 class="font-display text-4xl md:text-6xl text-ink leading-tight mb-4">Your AI-Powered <span class="text-sage">Marketing Strategist.</span></h1>
+          <p class="text-xl text-ink/80 mb-8">Stop wasting money on campaigns that don't work. Get a data-driven, step-by-step marketing plan designed to hit your specific business goals.</p>
+          <button class="btn bg-sage text-white font-bold px-8 py-4 rounded-full text-lg nav-link" data-target="strategy-tool-page">Predict My Strategy</button>
+        </div>
+        <div class="flex justify-center items-center p-8 bg-sand rounded-2xl shadow-soft" data-aos="fade-left">
+          <img src="{{ url_for('static', filename='images/marketing_strategy_landing_page_image.jpg.png') }}" alt="Strategy Blueprint" class="rounded-lg shadow-xl">
+        </div>
+      </div>
+    </section>
+    <section class="bg-white py-20" data-aos="fade-up">
+      <div class="max-w-7xl mx-auto px-6 text-center">
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-ink mb-12">From Goal to Growth Plan</h2>
+        <div class="grid md:grid-cols-3 gap-8 text-left">
+          <div class="bg-sand/50 p-8 rounded-2xl border border-black/5" data-aos="fade-up" data-aos-delay="100"><div class="text-3xl font-bold text-sage/40 mb-4">01</div><h3 class="text-xl font-bold text-ink mb-2">Define Your Objective</h3><p class="text-ink/70">Tell our AI what you want to achieve. Are you looking for brand awareness, lead generation, or direct sales?</p></div>
+          <div class="bg-sand/50 p-8 rounded-2xl border border-black/5" data-aos="fade-up" data-aos-delay="200"><div class="text-3xl font-bold text-sage/40 mb-4">02</div><h3 class="text-xl font-bold text-ink mb-2">Provide Context</h3><p class="text-ink/70">Input information about your product, industry, and budget. Our AI analyzes market trends and competitor data.</p></div>
+          <div class="bg-sand/50 p-8 rounded-2xl border border-black/5" data-aos="fade-up" data-aos-delay="300"><div class="text-3xl font-bold text-sage/40 mb-4">03</div><h3 class="text-xl font-bold text-ink mb-2">Receive Your Blueprint</h3><p class="text-ink/70">Get a comprehensive strategy that recommends the best channels, budget allocation, and messaging angles.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="bg-sage text-white py-20" data-aos="fade">
+      <div class="max-w-4xl mx-auto px-6 text-center"><p class="font-display text-2xl md:text-3xl italic mb-6">"As a startup founder, I wear many hats. This tool is like having a Chief Marketing Officer on my team. It gave us a clear, actionable strategy that led to our most successful quarter ever."</p><p class="font-bold text-lg text-sand">David Chen</p><p class="text-sand/80">Founder of Nomad Tech</p></div>
+    </section>
+    <section class="py-24 text-center" data-aos="zoom-in">
+        <div class="container mx-auto px-6">
+            <h2 class="font-display text-3xl md:text-4xl font-bold text-ink mb-4">Ready to Get Started?</h2>
+            <p class="text-lg text-ink/70 max-w-2xl mx-auto mb-8">Your next breakthrough campaign is just one click away.</p>
+            <button class="btn bg-sage text-white font-bold px-10 py-4 rounded-full text-xl nav-link" data-target="strategy-tool-page">Predict My Strategy</button>
+        </div>
+    </section>
+  </main>
+  
+  <!-- Audience Landing Page -->
+  <main id="audience-landing-page" class="page">
+     <section class="py-20 md:py-28">
+      <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+        <div class="text-center md:text-left" data-aos="fade-right">
+          <h1 class="font-display text-4xl md:text-6xl text-ink leading-tight mb-4">Find Your Most <span class="text-blush">Profitable Customers.</span></h1>
+          <p class="text-xl text-ink/80 mb-8">Move beyond broad demographics. Our AI identifies the exact customer segments that are most likely to buy your products, right now.</p>
+          <button class="btn bg-blush text-ink font-bold px-8 py-4 rounded-full text-lg nav-link" data-target="audience-tool-page">Predict My Audience</button>
+        </div>
+        <div class="flex justify-center items-center p-8 bg-sand rounded-2xl shadow-soft" data-aos="fade-left">
+          <img src="{{ url_for('static', filename='images/target_audience_landing_page_image.jpg.png') }}" alt="Customer Personas" class="rounded-lg shadow-xl">
+        </div>
+      </div>
+    </section>
+    <section class="bg-white py-20" data-aos="fade-up">
+      <div class="max-w-7xl mx-auto px-6 text-center">
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-ink mb-12">From Product to Persona</h2>
+        <div class="grid md:grid-cols-3 gap-8 text-left">
+          <div class="bg-sand/50 p-8 rounded-2xl border border-black/5" data-aos="fade-up" data-aos-delay="100"><div class="text-3xl font-bold text-blush/40 mb-4">01</div><h3 class="text-xl font-bold text-ink mb-2">Describe Your Product</h3><p class="text-ink/70">Give our AI details about what you sell. The more information, the more precise the prediction.</p></div>
+          <div class="bg-sand/50 p-8 rounded-2xl border border-black/5" data-aos="fade-up" data-aos-delay="200"><div class="text-3xl font-bold text-blush/40 mb-4">02</div><h3 class="text-xl font-bold text-ink mb-2">AI Identifies Key Segments</h3><p class="text-ink/70">Our platform analyzes thousands of data points to uncover hidden patterns and identify high-intent customer segments.</p></div>
+          <div class="bg-sand/50 p-8 rounded-2xl border border-black/5" data-aos="fade-up" data-aos-delay="300"><div class="text-3xl font-bold text-blush/40 mb-4">03</div><h3 class="text-xl font-bold text-ink mb-2">Activate Your Personas</h3><p class="text-ink/70">Receive detailed customer personas that you can use immediately to create highly-targeted ad campaigns.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="bg-blush/80 text-ink py-20" data-aos="fade">
+      <div class="max-w-4xl mx-auto px-6 text-center"><p class="font-display text-2xl md:text-3xl italic mb-6">"We thought we knew our audience, but we were only scratching the surface. This uncovered a new, highly profitable segment we'd never considered. Our ad spend is now twice as effective."</p><p class="font-bold text-lg">Maria Garcia</p><p class="text-ink/80">CEO of Purity Skincare</p></div>
+    </section>
+    <section class="py-24 text-center" data-aos="zoom-in">
+        <div class="container mx-auto px-6">
+            <h2 class="font-display text-3xl md:text-4xl font-bold text-ink mb-4">Ready to Get Started?</h2>
+            <p class="text-lg text-ink/70 max-w-2xl mx-auto mb-8">Your next breakthrough campaign is just one click away.</p>
+            <button class="btn bg-blush text-ink font-bold px-10 py-4 rounded-full text-xl nav-link" data-target="audience-tool-page">Predict My Audience</button>
+        </div>
+    </section>
+  </main>
+
+  <!-- Ad Generator Tool Page -->
+  <main id="ad-generator-tool-page" class="page bg-gray-50 py-12">
+    <div class="container mx-auto max-w-7xl px-4">
+        <div class="grid md:grid-cols-[280px_1fr] gap-8">
+            <aside class="card bg-white p-6 shadow-soft h-fit">
+                <h2 class="font-display text-xl font-bold text-ink mb-6">AdBuyer AI</h2>
+                <nav id="ad-tool-nav" class="flex flex-col space-y-2">
+                    <a href="#" data-target="create-ad-content" class="ad-tool-nav-link active font-semibold p-3 rounded-lg">Create New Ad</a>
+                    <a href="#" data-target="ad-history-content" class="ad-tool-nav-link text-ink/70 hover:bg-sand/50 font-semibold p-3 rounded-lg">Ad History</a>
+                    <a href="#" data-target="inspiration-content" class="ad-tool-nav-link text-ink/70 hover:bg-sand/50 font-semibold p-3 rounded-lg">Inspiration Gallery</a>
+                    <a href="#" data-target="brand-kit-content" class="ad-tool-nav-link text-ink/70 hover:bg-sand/50 font-semibold p-3 rounded-lg">Brand Kit</a>
+                    <a href="#" data-target="feedback-content" class="ad-tool-nav-link text-ink/70 hover:bg-sand/50 font-semibold p-3 rounded-lg">Feedback</a>
+                    <div class="pt-2 mt-2 border-t">
+                        <a href="#" id="logout-btn" class="ad-tool-nav-link text-ink/70 hover:bg-sand/50 font-semibold p-3 rounded-lg flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                            Logout
+                        </a>
+                    </div>
+                </nav>
+            </aside>
+            <main id="ad-tool-main-content" class="card bg-white p-8 shadow-soft min-h-[600px]"></main>
+        </div>
+    </div>
+  </main>
+  
+  <!-- Strategy Tool Page -->
+  <main id="strategy-tool-page" class="page py-16">
+    <div class="container mx-auto px-4 max-w-7xl" data-aos="fade-up">
+        <div class="text-center mb-12">
+            <h1 class="font-display text-4xl md:text-5xl text-ink mb-3">AI Marketing Strategist</h1>
+            <p class="text-lg text-ink/70 max-w-2xl mx-auto">Define your business context to receive a data-driven growth plan.</p>
+        </div>
+        <<div class="flex flex-col lg:flex-row gap-12 items-stretch w-full">
+            <form id="strategy-form" class="card bg-white p-8 shadow-soft h-fit" data-aos="fade-up" data-aos-delay="200">
+                <h2 class="font-display text-2xl font-bold text-ink mb-6">Your Business Details</h2>
+                <div class="space-y-6">
+                    <div>
+                        <label class="font-semibold text-ink block mb-2" for="primary-goal">Primary Goal</label>
+                        <select id="primary-goal" class="w-full p-3 border rounded-lg bg-white focus:ring-2 focus:ring-sage">
+                            <option value="" selected disabled>-- Select a Goal --</option>
+                            <option>Increase Online Sales</option>
+                            <option>Get More Leads</option>
+                            <option>Increase Store Visits</option>
+                            <option>Build Brand Awareness</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-semibold text-ink block mb-2" for="product-description">Product/Service Description</label>
+                        <textarea id="product-description" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-sage h-24" placeholder="e.g., We sell eco-friendly yoga mats made from recycled materials."></textarea>
+                    </div>
+                    <div>
+                        <label class="font-semibold text-ink block mb-2" for="target-audience">Target Audience</label>
+                        <textarea id="target-audience" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-sage h-24" placeholder="e.g., Women, 25-40, who care about sustainability."></textarea>
+                    </div>
+                    <div>
+                        <label class="font-semibold text-ink block mb-2" for="campaign-location">Where will you run this campaign?</label>
+                        <textarea id="campaign-location" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-sage h-24" placeholder="e.g., Online platforms, In physical store"></textarea>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="font-semibold text-ink block mb-2" for="time-commitment">Time Commitment</label>
+                            <input id="time-commitment" type="number" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-sage" placeholder="10 hrs/week">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-ink" for="team-size">Team Size</label>
+                            <input id="team-size" type="text" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-sage" placeholder="e.g. 2-5 people">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="font-semibold text-ink" for="monthly-budget">Monthly Budget</label>
+                        <div class="flex items-center mt-1">
+                            <input id="monthly-budget" type="number" value="5000" class="w-full p-3 border rounded-l-lg focus:ring-2 focus:ring-sage z-10" />
+                            <select id="budget-currency" class="p-3 border-l-0 border rounded-r-lg bg-sand/80 font-semibold focus:ring-2 focus:ring-sage">
+                                <option>USD</option>
+                                <option>INR</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <button id="predict-strategy-btn" type="submit" class="mt-8 w-full btn bg-sage text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center space-x-2">Predict Strategy</button>
+            </form>
+            <div id="strategy-results-container" class="flex-grow" data-aos="fade-up" data-aos-delay="400">
+                 <div id="strategy-results-output" class="card bg-white p-8 shadow-soft min-h-[500px]">
+                    <h2 class="font-display text-2xl font-bold text-ink mb-6">Your AI-Generated Strategy</h2>
+                    <p class="text-center text-ink/70">Your personalized marketing plan will appear here.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+  </main>
+
+  <!-- Audience Tool Page -->
+  <main id="audience-tool-page" class="page py-16">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h1 class="font-display text-4xl md:text-5xl text-ink mb-3">AI Audience Predictor</h1>
+            <p class="text-lg text-ink/70 max-w-2xl mx-auto">Describe your product to discover your most profitable customer segments.</p>
+        </div>
+        <div class="max-w-2xl mx-auto">
+            <div class="card bg-white p-8 shadow-soft mb-8">
+                <label class="font-semibold text-ink/80 block mb-2">Product Description</label>
+                <textarea id="audience-desc" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blush h-32" placeholder="e.g., We sell handcrafted leather wallets with RFID blocking..."></textarea>
+                <button id="predict-audience-btn" class="mt-4 w-full btn bg-blush text-ink font-bold py-3 px-6 rounded-full flex items-center justify-center space-x-2">Predict Audience</button>
+            </div>
+            <div id="audience-results-output" class="space-y-6">
+                </div>
+        </div>
+    </div>
+  </main>
+  
+  <!-- Footer -->
+  <footer class="bg-white pt-16 pb-8 border-t">
+    <div class="container mx-auto px-6">
+        <div class="grid md:grid-cols-5 gap-8">
+            <div class="md:col-span-2">
+                <div class="flex items-center gap-2">
+                    <svg class="w-8 h-8 text-clay" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <span class="text-xl font-extrabold text-ink">AdBuyer AI</span>
+                </div>
+                <p class="text-ink/70 mt-2">Creativity meets strategy — for ads that feel good and perform better.</p>
+            </div>
+            <div>
+                <h4 class="font-semibold text-ink">Company</h4>
+                <ul class="mt-2 space-y-1 text-ink/70">
+                    <li><a href="#about" class="hover:text-clay nav-link-scroll" data-target="home-page" data-section="about">About</a></li>
+                    <li><a href="#team" class="hover:text-clay nav-link-scroll" data-target="home-page" data-section="team">Team</a></li>
+                    <li><a href="#" class="hover:text-clay nav-link" data-target="help-page">Help</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-semibold text-ink">Solutions</h4>
+                <ul class="mt-2 space-y-1 text-ink/70">
+                    <li><a href="#" class="hover:text-clay nav-link" data-target="ad-generator-landing-page">AI Ad Generation</a></li>
+                    <li><a href="#" class="hover:text-clay nav-link" data-target="strategy-landing-page">Strategy Prediction</a></li>
+                    <li><a href="#" class="hover:text-clay nav-link" data-target="audience-landing-page">Audience Prediction</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-semibold text-ink">Get in Touch</h4>
+                <ul class="mt-2 space-y-1 text-ink/70">
+                    <li>Santacruz East, Mumbai, India</li>
+                    <li>+91 7690888427</li>
+                    <li>adbuyers2025@gmail.com</li>
+                </ul>
+            </div>
+        </div>
+        <div class="mt-8 pt-8 border-t flex flex-col sm:flex-row justify-between items-center text-gray-500 text-sm">
+            <p>&copy; 2025 AdBuyer AI. All Rights Reserved.</p>
+            <div class="flex space-x-4 mt-4 sm:mt-0">
+                <a href="#" class="hover:text-clay">Privacy Policy</a>
+                <a href="#" class="hover:text-clay">Terms of Service</a>
+            </div>
+        </div>
+    </div>
+  </footer>
+
+  <!-- Modals -->
+  <div id="demoModal" class="hidden fixed inset-0 bg-black/60 items-center justify-center p-6 z-[60]">
+    <div class="card bg-white w-full max-w-3xl p-4">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h4 class="font-semibold">Product demo</h4>
+        <button class="btn border px-3 py-1 rounded-full" onclick="closeDemo()">✕</button>
+      </div>
+      <video class="aspect-video mt-3 rounded-xl w-full" controls autoplay muted loop>
+    <source src="{{ url_for('static', filename='files/See_it_in_Action.mp4') }}" type="video/mp4">Your browser does not support the video tag.</video>
+    </div>
+  </div>
+  
+  <div id="messageModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+      <div class="bg-white p-8 rounded-lg shadow-xl text-center max-w-sm mx-auto">
+          <p id="modalMessage" class="text-gray-800 text-lg mb-6"></p>
+          <button id="closeModal" class="btn bg-clay text-white font-semibold py-2 px-6 rounded-lg">Close</button>
+      </div>
+  </div>
+
+  <div id="confirmModal" class="hidden fixed inset-0 bg-black/60 items-center justify-center p-6 z-[70]">
+      <div class="card bg-white w-full max-w-sm p-8 text-center">
+          <h4 id="confirmMessage" class="font-semibold text-lg text-ink mb-6">Are you sure you want to log out?</h4>
+          <div class="flex justify-center gap-4">
+              <button id="confirmNoBtn" class="btn border px-8 py-2 rounded-full font-semibold">No</button>
+              <button id="confirmYesBtn" class="btn bg-clay text-white px-8 py-2 rounded-full font-semibold">Yes</button>
+          </div>
+      </div>
+  </div>
+
+
+  <script>
+    // Wait for the DOM to be fully loaded before running scripts
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initialize Animate on Scroll library
+        AOS.init({ duration: 800, once: true });
+        const GOOGLE_CLIENT_ID = "923713104519-5t8akvg2u9d1vq01mv8j8l1cdni45bju.apps.googleusercontent.com";
+
+        // --- STATE MANAGEMENT ---
+        // A simple variable to simulate the current logged-in user state
+        let currentUser = null;
+        // NEW: Variable to store the page to redirect to after a successful login
+        let redirectAfterLogin = null; 
+        // NEW: Array of page IDs that require the user to be logged in
+        const protectedPages = ['ad-generator-tool-page', 'strategy-tool-page', 'audience-tool-page'];
+
+
+        // --- UI FUNCTIONS ---
+        /**
+         * Updates the navigation bar UI based on the user's login state.
+         * Shows/hides login/signup buttons vs. user profile icon.
+         */
+        function updateNavUI() {
+            const authButtons = document.getElementById('auth-buttons');
+            const userProfileIcon = document.getElementById('user-profile-icon');
+            const mobileAuthButtons = document.getElementById('mobile-auth-buttons');
+            const mobileUserProfile = document.getElementById('mobile-user-profile');
+            const mobileUserProfileIcon = mobileUserProfile?.querySelector('div');
+
+            if (currentUser) {
+                // User is logged in
+                if (authButtons) authButtons.classList.add('hidden');
+                if (mobileAuthButtons) mobileAuthButtons.classList.add('hidden');
+                
+                if (userProfileIcon) {
+                    userProfileIcon.classList.remove('hidden');
+                    userProfileIcon.classList.add('flex');
+                    userProfileIcon.textContent = currentUser.name.charAt(0).toUpperCase();
+                }
+                if (mobileUserProfile) {
+                    mobileUserProfile.classList.remove('hidden');
+                    mobileUserProfile.classList.add('flex');
+                    if (mobileUserProfileIcon) {
+                        mobileUserProfileIcon.textContent = currentUser.name.charAt(0).toUpperCase();
+                    }
+                }
+            } else {
+                // User is logged out
+                if (authButtons) authButtons.classList.remove('hidden');
+                if (mobileAuthButtons) mobileAuthButtons.classList.remove('hidden');
+                if (userProfileIcon) {
+                    userProfileIcon.classList.add('hidden');
+                    userProfileIcon.classList.remove('flex');
+                }
+                if (mobileUserProfile) {
+                    mobileUserProfile.classList.add('hidden');
+                    mobileUserProfile.classList.remove('flex');
+                }
+            }
+        }
+
+        // --- NAVIGATION LOGIC ---
+        // Get all elements with the 'page' class
+        const pages = document.querySelectorAll('.page');
+
+        /**
+         * Implements Single-Page Application (SPA) style navigation.
+         * @param {string} targetId - The ID of the page to display.
+         * @param {string} [authTab='signup'] - If navigating to the auth page, which tab to show ('login' or 'signup').
+         */
+        function showPage(targetId, authTab = 'signup') {
+            if (!targetId) return;
+
+            // NEW: Authentication Guard
+            // Check if the target page is protected and if the user is not logged in.
+            if (protectedPages.includes(targetId) && !currentUser) {
+                // MODIFIED: Store the intended destination before redirecting to login
+                redirectAfterLogin = targetId; 
+                
+                // Redirect to the login page
+                showPage('auth-page', 'login');
+                // Inform the user why they were redirected
+                showMessage('Please log in to access this feature.');
+                return; // Stop the function to prevent showing the protected page
+            }
+            
+            // Hide all pages, then show the target page
+            pages.forEach(page => page.classList.toggle('active', page.id === targetId));
+            window.scrollTo(0, 0); // Scroll to top on page change
+
+            // Special handling for the authentication page to show the correct form
+            if (targetId === 'auth-page') {
+                const loginContainer = document.getElementById('login-form-container');
+                const signupContainer = document.getElementById('signup-form-container');
+                if (loginContainer && signupContainer) {
+                    const showLogin = authTab === 'login';
+                    loginContainer.style.display = showLogin ? 'block' : 'none';
+                    signupContainer.style.display = !showLogin ? 'block' : 'none';
+                }
+            }
+            // If navigating to the ad generator, render its default content
+            if (targetId === 'ad-generator-tool-page') {
+                renderAdToolContent('create-ad-content');
+            }
+        }
+      
+        // --- GLOBAL EVENT LISTENERS ---
+        // Main event listener for clicks on the body to handle navigation and actions
+        document.body.addEventListener('click', (e) => {
+            // Handle smooth scrolling links within the same page
+            const scrollLink = e.target.closest('.nav-link-scroll');
+            if (scrollLink) {
+                e.preventDefault();
+                showPage(scrollLink.dataset.target);
+                // Delay scrolling to ensure the target section is visible
+                setTimeout(() => {
+                    const section = document.getElementById(scrollLink.dataset.section);
+                    if (section) section.scrollIntoView({ behavior: 'smooth' });
+                }, 50);
+                return;
+            }
+            
+            // Handle general page navigation links
+            const navLink = e.target.closest('.nav-link');
+            if (navLink) {
+                e.preventDefault();
+                showPage(navLink.dataset.target, navLink.dataset.authTab);
+            }
+
+            // Handle logout button click (from sidebar)
+            const logoutBtn = e.target.closest('#logout-btn');
+            if(logoutBtn) {
+                e.preventDefault();
+                // Show the confirmation modal instead of logging out directly
+                if (confirmModal) confirmModal.classList.replace('hidden', 'flex');
+            }
+
+            // NEW: Handle logout button click (from header dropdown)
+            const dropdownLogoutBtn = e.target.closest('#dropdown-logout-btn');
+            if (dropdownLogoutBtn) {
+                e.preventDefault();
+                document.getElementById('profile-dropdown')?.classList.add('hidden'); // Close dropdown
+                if (confirmModal) confirmModal.classList.replace('hidden', 'flex'); // Show confirm modal
+            }
+        });
+
+    // Instant update disabled: Gallery updates only on click
+       
+        // Handle login form submission
+        const loginForm = document.getElementById('login-form');
+        if (loginForm) {
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // --- Use the actual IDs from the HTML form elements ---
+                const emailInput = document.getElementById('login-email');
+                const passwordInput = document.getElementById('login-password');
+                
+                const userEmail = emailInput.value.trim(); // This is the 'username' for the backend query
+                const password = passwordInput.value;
+
+                if (!userEmail || !password) {
+                    return showMessage('Please enter both email and password.');
+                }
+
+                // Show loading state
+                const submitBtn = loginForm.querySelector('button[type="submit"]');
+                const originalBtnText = submitBtn.textContent;
+                submitBtn.textContent = 'Logging In...';
+                submitBtn.disabled = true;
+
+                try {
+                    const response = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ 
+                            // The backend expects the user email under the key 'username'
+                            username: userEmail, 
+                            password: password 
+                        }),
+                    });
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        // Success: Password verified by the backend's check_password_hash
+                        const nameFromEmail = userEmail.split('@')[0] || 'User';
+                        const formattedName = nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
+                        
+                        currentUser = { name: formattedName };
+                        updateNavUI();
+
+                        // MODIFIED: Check for a redirect destination
+                        if (redirectAfterLogin) {
+                            showPage(redirectAfterLogin); // Go to the intended page
+                            redirectAfterLogin = null; // Clear the stored destination
+                        } else {
+                            showPage('home-page'); // Default to home page
+                        }
+                        
+                        showMessage(data.msg); // "Login successful!"
+                    } else {
+                        // Failure: Invalid credentials returned from app.py
+                        showMessage(data.msg || 'Login failed. Please check your credentials.');
+                    }
+                } catch (error) {
+                    console.error('Login failed:', error);
+                    showMessage('Could not connect to the server for login.');
+                } finally {
+                    // Restore button state
+                    submitBtn.textContent = originalBtnText;
+                    submitBtn.disabled = false;
+                }
+            });
+        }
+
+        // --- AUTHENTICATION LOGIC (TOGGLING, SIGN UP & LOGIN) ---
+
+// This part handles toggling between the login and signup forms
+document.getElementById('auth-page')?.addEventListener('click', (e) => {
+    const toggleLink = e.target.closest('.auth-toggle-link');
+    if (toggleLink) {
+        e.preventDefault();
+        const targetForm = toggleLink.dataset.target;
+        const loginContainer = document.getElementById('login-form-container');
+        const signupContainer = document.getElementById('signup-form-container');
+        if (loginContainer && signupContainer) {
+            const showLogin = targetForm === 'login';
+            loginContainer.style.display = showLogin ? 'block' : 'none';
+            signupContainer.style.display = !showLogin ? 'block' : 'none';
+        }
+    }
+});
+          // --- Contact Form Logic ---
+        const contactForm = document.getElementById('contact-form');
+        if(contactForm) {
+            contactForm.addEventListener('submit', async (e) => {
+                e.preventDefault(); // This is the crucial line that prevents the 405 error
+
+                const name = document.getElementById('contact-name').value;
+                const email = document.getElementById('contact-email').value;
+                const subject = document.getElementById('contact-subject').value;
+                const message = document.getElementById('contact-message').value;
+
+                // Simple validation
+                if (!name || !email || !subject || !message) {
+                    return showMessage('Please fill out all fields in the contact form.');
+                }
+                
+                showMessage('Sending your message...'); // Give user feedback
+
+                try {
+                    const response = await fetch('{{ url_for("send_contact_message") }}',{
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, email, subject, message }),
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        showMessage('Message sent successfully! Thank you.');
+                        contactForm.reset(); // Clear the form
+                    } else {
+                        showMessage(data.msg || 'Failed to send message.');
+                    }
+                } catch (error) {
+                    console.error('Contact form error:', error);
+                    showMessage('Could not connect to the server.');
+                }
+            });
+        }
+
+        // --- Subscribe Form Logic ---
+        const subscribeForm = document.getElementById('subscribe-form');
+        if (subscribeForm) {
+            subscribeForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const emailInput = document.getElementById('subscribe-email');
+                const email = emailInput.value;
+
+                if (!email) {
+                    return showMessage('Please enter your email address.');
+                }
+
+                // Show thank you message and reset form
+                showMessage('Thank you for subscribing to our Newsletter');
+                subscribeForm.reset(); // Clear the form
+            });
+        }
+// --- Sign Up Form Submission Logic ---
+const signupForm = document.querySelector('#signup-form-container form');
+if (signupForm) {
+    signupForm.addEventListener('submit', async (e) => {
+        e.preventDefault(); // Stop the page from reloading
+
+        const firstName = document.getElementById('signup-firstname')?.value;
+        const lastName = document.getElementById('signup-lastname')?.value;
+        const email = document.getElementById('signup-email')?.value;
+        const password = document.getElementById('signup-password')?.value;
+        const confirmPassword = document.getElementById('signup-confirm-password')?.value;
+        const phone = document.getElementById('signup-phone')?.value;
+        const organization = document.querySelector('#signup-organization')?.value;
+
+        // Client-side validation
+        if (!email || !password) {
+            showMessage('Please fill in email and password.');
+            return;
+        }
+        if (password !== confirmPassword) {
+            showMessage('Passwords do not match.');
+            return;
+        }
+
+        // Show loading state
+        const submitBtn = signupForm.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn.textContent;
+        submitBtn.textContent = 'Creating Account...';
+        submitBtn.disabled = true;
+
+        try {
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    'signup-firstname': firstName,
+                    'signup-lastname': lastName,
+                    'signup-email': email,
+                    'signup-password': password,
+                    'signup-confirm-password': confirmPassword,
+                    'signup-phone': phone,
+                    'signup-organization': organization
+                }),
+            });
+            const data = await response.json();
+
+            if (response.status === 201) {
+                showMessage('Registration successful! Please log in.');
+                showPage('auth-page', 'login'); // Switch to login view
+            } else {
+                showMessage(data.msg || 'An error occurred.');
+            }
+        } catch (error) {
+            console.error('Registration failed:', error);
+            showMessage('Could not connect to the server.');
+        }
+    });
+}
+        // --- UI COMPONENT LOGIC ---
+        // Mobile Menu Toggle
+        document.getElementById('mobileBtn').addEventListener('click', () => {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        });
+
+        // Demo Modal Controls
+        const demoModal = document.getElementById('demoModal');
+        window.openDemo = () => demoModal.classList.replace('hidden', 'flex');
+        window.closeDemo = () => demoModal.classList.replace('flex', 'hidden');
+        
+        // NEW: Profile Dropdown Logic
+        const userProfileIcon = document.getElementById('user-profile-icon');
+        const profileDropdown = document.getElementById('profile-dropdown');
+        userProfileIcon?.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent window listener from closing it immediately
+            profileDropdown?.classList.toggle('hidden');
+        });
+        // Close dropdown if clicked outside
+        window.addEventListener('click', () => {
+             profileDropdown?.classList.add('hidden');
+        });
+
+        // Hero Section Dynamic Content (Carousel)
+        const heroCaption = document.getElementById('hero-caption');
+        if(heroCaption) {
+          const heroThumbnails = [document.getElementById('thumb-0'), document.getElementById('thumb-1'), document.getElementById('thumb-2')];
+          const heroSlides = [
+              { caption: "AdBuyer AI generates professional ad copy and images for your small business with just one click." },
+              { caption: "Get stunning, AI-generated images for your ad banners." },
+              { caption: "Our data science model helps you find the perfect target audience." }
+          ];
+          let currentHeroSlide = 0;
+          // Change slide every 4 seconds
+          setInterval(() => {
+              currentHeroSlide = (currentHeroSlide + 1) % heroSlides.length;
+              heroCaption.textContent = heroSlides[currentHeroSlide].caption;
+              // Update thumbnail active state
+              heroThumbnails.forEach((thumb, index) => {
+                  if(thumb) {
+                      thumb.classList.toggle('active', index === currentHeroSlide);
+                      thumb.classList.toggle('inactive', index !== currentHeroSlide);
+                  }
+              });
+          }, 4000);
+        }
+
+        // "How We Work" Section Tabs
+        const howWorkTabs = document.getElementById('how-work-tabs');
+        if (howWorkTabs) {
+            const tabButtons = howWorkTabs.querySelectorAll('.how-work-tab');
+            const tabContents = howWorkTabs.parentElement.querySelectorAll('.how-work-content');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    tabContents.forEach(content => content.classList.toggle('active', content.id === button.dataset.target));
+                });
+            });
+        }
+        
+        // FAQ Accordion
+        document.getElementById('faq-accordion')?.addEventListener('click', (e) => {
+            const question = e.target.closest('.faq-question');
+            if (question) {
+                const answer = question.nextElementSibling;
+                const icon = question.querySelector('svg');
+                // Toggle the answer's visibility
+                if (answer.style.maxHeight) {
+                    answer.style.maxHeight = null;
+                    icon.classList.remove('rotate-180');
+                } else {
+                    answer.style.maxHeight = answer.scrollHeight + "px";
+                    icon.classList.add('rotate-180');
+                }
+            }
+        });
+
+        // Generic Message Modal Logic
+        const messageModal = document.getElementById('messageModal');
+        const modalMessage = document.getElementById('modalMessage');
+        const closeModalBtn = document.getElementById('closeModal');
+        function showMessage(message) {
+            if(modalMessage) modalMessage.textContent = message;
+            if(messageModal) messageModal.classList.remove('hidden');
+        }
+        function hideMessage() { if(messageModal) messageModal.classList.add('hidden'); }
+        if(closeModalBtn) closeModalBtn.addEventListener('click', hideMessage);
+        if(messageModal) messageModal.addEventListener('click', (e) => { if (e.target === messageModal) hideMessage(); });
+
+        // --- Confirmation Modal Logic ---
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmYesBtn = document.getElementById('confirmYesBtn');
+        const confirmNoBtn = document.getElementById('confirmNoBtn');
+
+        function hideConfirmModal() {
+            if(confirmModal) confirmModal.classList.replace('flex', 'hidden');
+        }
+
+        if (confirmYesBtn) {
+            confirmYesBtn.addEventListener('click', () => {
+                currentUser = null; // Clear the user state
+                updateNavUI(); // Update the navbar
+                showPage('home-page'); // Go back to the home page
+                hideConfirmModal(); // Hide the modal
+            });
+        }
+        
+        // UPDATED: 'No' button on confirm modal now simply closes it
+        if (confirmNoBtn) {
+            confirmNoBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent any other clicks from firing
+                hideConfirmModal(); // Just hide the modal, don't navigate or reload
+            });
+        }
+
+        // --- HELP PAGE LOGIC ---
+        document.getElementById('guideBtn')?.addEventListener('click', () => showPage('user-guide-page'));
+        document.getElementById('saveBtn')?.addEventListener('click', (e) => {
+            e.preventDefault(); 
+            const title = document.getElementById('feedbackTitle').value.trim();
+            const thought = document.getElementById('feedbackThought').value.trim();
+            if (title === '' || thought === '') {
+                showMessage('Please fill in both fields.');
+                return;
+            }
+            showMessage('Thank you for your feedback!');
+            document.getElementById('feedbackForm')?.reset();
+        });
+        
+        // --- TOOL PAGES LOGIC ---
+        // Placeholder for API key and loader HTML
+        const apiKey = ""; // This would be handled by a secure environment
+        const loaderHTML = `<div class="flex flex-col gap-4 justify-center items-center h-full"><div class="loader"></div><p class="text-ink/70">Generating...</p></div>`;
+        
+        // --- AD GENERATOR TOOL LOGIC ---
+        const adToolNav = document.getElementById('ad-tool-nav');
+        const adToolMainContent = document.getElementById('ad-tool-main-content');
+        
+        // HTML templates for different panes in the ad generator tool
+        const adToolContentTemplates = {
+            'create-ad-content': `
+                <h1 class="font-display text-2xl font-bold text-ink mb-2">Create a New Ad</h1>
+                <div class="flex items-center mb-8 text-sm text-gray-400">
+                    <div data-step="1" class="step-indicator flex items-center gap-2"><div class="w-6 h-6 rounded-full flex items-center justify-center">1</div>Product</div>
+                    <div class="flex-1 h-px bg-gray-200 mx-2"></div>
+                    <div data-step="2" class="step-indicator flex items-center gap-2"><div class="w-6 h-6 rounded-full flex items-center justify-center">2</div>Goal</div>
+                    <div class="flex-1 h-px bg-gray-200 mx-2"></div>
+                    <div data-step="3" class="step-indicator flex items-center gap-2"><div class="w-6 h-6 rounded-full flex items-center justify-center">3</div>Style</div>
+                    <div class="flex-1 h-px bg-gray-200 mx-2"></div>
+                    <div data-step="4" class="step-indicator flex items-center gap-2"><div class="w-6 h-6 rounded-full flex items-center justify-center">4</div>CTA</div>
+                    <div class="flex-1 h-px bg-gray-200 mx-2"></div>
+                    <div data-step="5" class="step-indicator flex items-center gap-2"><div class="w-6 h-6 rounded-full flex items-center justify-center">5</div>Platform</div>
+                </div>
+
+                <div class="min-h-[450px]">
+                    <div id="ad-step-1" class="form-step">
+    <h2 class="text-xl font-semibold text-ink">Step 1: About Your Product</h2>
+    <p class="text-ink/70 mb-6">Let's start with the basics.</p>
+    
+    <!-- This div with "space-y-6" restores the correct vertical spacing -->
+    <div class="space-y-6">
+        <div>
+            <label class="font-semibold text-ink/80 block mb-2">Product Image (Optional)</label>
+            <div id="image-upload-box" class="border-2 border-dashed rounded-lg p-10 text-center cursor-pointer hover:bg-sand/50">
+                <svg class="w-12 h-12 mx-auto text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M7 16a4 4 0 01-4-4V7a4 4 0 014-4h10a4 4 0 014 4v5a4 4 0 01-4 4H7z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M10 9v6m-3-3h6"></path></svg>
+                <p class="mt-2 text-ink/70">Drag & Drop or <span class="text-clay font-semibold">Click to Upload</span></p>
+            </div>
+            <input type="file" id="image-upload-input" class="hidden" accept="image/*">
+        </div>
+        <div>
+            <label class="font-semibold text-ink/80 block mb-2">Product Name</label>
+            <input id="ad-product-name" type="text" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay" placeholder="e.g., Premium Leather Wallet">
+        </div>
+        <div>
+            <label class="font-semibold text-ink/80 block mb-2">Product Description</label>
+            <textarea id="ad-product-desc" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay" style="min-height: 96px;" placeholder="e.g., A handcrafted, minimalist wallet made from full-grain leather, with RFID blocking."></textarea>
+        </div>
+    </div>
+</div>
+
+                    
+                    <div id="ad-step-2" class="form-step">
+                        <h2 class="text-xl font-semibold text-ink">Step 2: Ad Goal & Offer</h2>
+                        <p class="text-ink/70 mb-6">What is this ad for?</p>
+                        <div>
+                            <label class="font-semibold text-ink/80 block mb-2">Main Goal</label>
+                            <div id="ad-goals" class="space-y-3">
+                                <div class="selectable-card p-4 rounded-lg cursor-pointer selected" data-value="Sales"><h3 class="font-bold text-ink">Sales</h3><p class="text-sm text-ink/70">Drive purchases for your product.</p></div>
+                                <div class="selectable-card p-4 rounded-lg cursor-pointer" data-value="Website Traffic"><h3 class="font-bold text-ink">Website Traffic</h3><p class="text-sm text-ink/70">Get more visitors to your website.</p></div>
+                                <div class="selectable-card p-4 rounded-lg cursor-pointer" data-value="Brand Awareness"><h3 class="font-bold text-ink">Brand Awareness</h3><p class="text-sm text-ink/70">Introduce your brand to new people.</p></div>
+                                <div class="selectable-card p-4 rounded-lg cursor-pointer" data-value="Promote an Offer"><h3 class="font-bold text-ink">Promote an Offer</h3><p class="text-sm text-ink/70">Highlight a discount or promotion.</p></div>
+                            </div>
+                        </div>
+                        <div id="offer-details" class="hidden mt-6 pt-6 border-t">
+                            <label class="font-semibold text-ink/80 block mb-2">Offer Type</label>
+                            <div id="offer-types" class="space-y-3 mb-4">
+                                <div>
+                                <div class="selectable-card p-4 rounded-lg cursor-pointer" data-value="Percentage Discount">
+                                    <h3 class="font-bold text-ink">Percentage Discount</h3>
+                                    <p class="text-sm text-ink/70">e.g., 15% Off</p>
+                                </div>
+                                <div id="percentage-discount-input-container" class="hidden mt-2">
+                                    <div class="relative">
+                                        <input type="number" id="percentage-discount-value" class="w-full p-3 pl-4 pr-8 border rounded-lg focus:ring-2 focus:ring-clay" placeholder="Enter discount...">
+                                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-ink/50 font-semibold">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                                <div class="selectable-card p-4 rounded-lg cursor-pointer" data-value="BOGO"><h3 class="font-bold text-ink">Buy One, Get One Free</h3></div>
+                                <div class="selectable-card p-4 rounded-lg cursor-pointer" data-value="Free Shipping"><h3 class="font-bold text-ink">Free Shipping</h3></div>
+                                <div class="selectable-card p-4 rounded-lg cursor-pointer" data-value="Other"><h3 class="font-bold text-ink">Other (Please describe)</h3></div>
+                            </div>
+                            <div id="other-offer-input" class="hidden">
+                                <input type="text" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay" placeholder="e.g., Free gift with purchase">
+                            </div>
+                            <p class="text-xs text-ink/60 mt-2">Note: Our AI will create a catchy headline for your offer!</p>
+                        </div>
+                    </div>
+
+                    <div id="ad-step-3" class="form-step">
+                        <h2 class="text-xl font-semibold text-ink">Step 3: Style & Audience</h2>
+                        <p class="text-ink/70 mb-6">Who are you talking to and how?</p>
+                        <div>
+                            <label class="font-semibold text-ink/80 block mb-2">Tone of Voice</label>
+                            <div id="ad-styles" class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
+                                <button class="selectable-card p-4 rounded-lg selected" data-value="Professional">Professional</button>
+                                <button class="selectable-card p-4 rounded-lg" data-value="Friendly">Friendly</button>
+                                <button class="selectable-card p-4 rounded-lg" data-value="Witty">Witty</button>
+                                <button class="selectable-card p-4 rounded-lg" data-value="Luxury">Luxury</button>
+                                <button class="selectable-card p-4 rounded-lg" data-value="Bold">Bold</button>
+                                <button class="selectable-card p-4 rounded-lg" data-value="Inspirational">Inspirational</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-semibold text-ink/80 block mb-2">Target Audience</label>
+                            <div id="audience-types" class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-4">
+                                <button class="selectable-card p-4 rounded-lg" data-value="General Audience">General Audience</button>
+                                <button class="selectable-card p-4 rounded-lg" data-value="Young Adults (18-25)">Young Adults (18-25)</button>
+                                <button class="selectable-card p-4 rounded-lg" data-value="Professionals (25-40)">Professionals (25-40)</button>
+                                <button class="selectable-card p-4 rounded-lg" data-value="Families">Families</button>
+                                <button class="selectable-card p-4 rounded-lg" data-value="Luxury Consumers">Luxury Consumers</button>
+                                <button class="selectable-card p-4 rounded-lg" data-value="Other">Other (Specify)</button>
+                            </div>
+                            <div id="other-audience-input" class="hidden">
+                                 <textarea id="ad-audience-desc" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay h-24" placeholder="Please describe your target audience here..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="ad-step-4" class="form-step">
+                        <h2 class="text-xl font-semibold text-ink">Step 4: Contact & CTA</h2>
+                        <p class="text-ink/70 mb-6">How do people take the next step?</p>
+                        <div class="space-y-6">
+                            <div>
+                                <label for="cta-select" class="font-semibold text-ink/80 block mb-2">Choose a Call to Action (CTA)</label>
+                                <select id="cta-select" class="w-full p-3 border rounded-lg bg-white focus:ring-2 focus:ring-clay">
+                                    <option>Shop Now</option>
+                                    <option>Learn More</option>
+                                    <option>Sign Up</option>
+                                    <option>Get Offer</option>
+                                    <option>Contact Us</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="font-semibold text-ink/80 block mb-2">Business Phone Number</label>
+                                <input type="tel" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay" placeholder="(555) 123-4567">
+                            </div>
+                            <div>
+                                <label class="font-semibold text-ink/80 block mb-2">Website or Social Media Link (Optional)</label>
+                                <input type="text" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-clay" placeholder="www.yourwebsite.com or @yourIGhandle">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="ad-step-5" class="form-step">
+                        <h2 class="text-xl font-semibold text-ink">Step 5: Platform</h2>
+                        <p class="text-ink/70 mb-6">Where will this ad be seen?</p>
+                        <div id="ad-platforms" class="space-y-3">
+                            <label class="selectable-card p-4 rounded-lg flex items-center cursor-pointer selected"><input type="checkbox" checked class="h-5 w-5 text-clay rounded focus:ring-clay mr-4"><span class="font-semibold">Facebook</span></label>
+                            <label class="selectable-card p-4 rounded-lg flex items-center cursor-pointer"><input type="checkbox" class="h-5 w-5 text-clay rounded focus:ring-clay mr-4"><span class="font-semibold">Instagram</span></label>
+                            <label class="selectable-card p-4 rounded-lg flex items-center cursor-pointer"><input type="checkbox" class="h-5 w-5 text-clay rounded focus:ring-clay mr-4"><span class="font-semibold">Google Ads</span></label>
+                        </div>
+                    </div>
+
+                    
+                </div>
+                <div class="flex justify-between mt-8 pt-6 border-t"><button id="ad-prev-btn" class="btn bg-gray-200 text-ink/80 font-bold py-2 px-6 rounded-lg">Back</button><button id="ad-next-btn" class="btn bg-clay text-white font-bold py-2 px-6 rounded-lg">Next</button></div>
+            `,
+            'ad-history-content': `
+                <h1 class="font-display text-2xl font-bold text-ink">Ad History</h1>
+                <p class="text-ink/70 mt-2">Your previously generated ad campaigns will be listed here.</p>
+                <div id="ad-history-list" class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            `,
+            'inspiration-content': `
+                <div class="flex items-end justify-between gap-4">
+                  <div>
+                    <h1 class="font-display text-2xl font-bold text-ink">Inspiration Gallery</h1>
+                    <p class="text-ink/70 mt-2 mb-6">Browse successful ad creatives from various industries.</p>
+                  </div>
+                  <button id="inspiration-refresh-btn" class="btn bg-ink text-white px-4 py-2 rounded-lg">Refresh</button>
+                </div>
+                <div id="inspiration-grid-tool" class="grid grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            `,
+            'brand-kit-content': `
+                <h1 class="font-display text-2xl font-bold text-ink">Brand Kit</h1>
+                <p class="text-ink/70 mt-2">Manage your brand assets for consistent ad generation.</p>
+                <form id="brand-kit-form" class="mt-6 grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-ink/80 mb-1">Primary Color</label>
+                        <input type="color" id="bk-primary" class="w-16 h-10 p-0 border rounded" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-ink/80 mb-1">Secondary Color</label>
+                        <input type="color" id="bk-secondary" class="w-16 h-10 p-0 border rounded" />
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-ink/80 mb-1">Font Family</label>
+                        <input type="text" id="bk-font" placeholder="e.g., Inter, Helvetica" class="w-full p-3 border rounded-lg" />
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-ink/80 mb-1">Logo (optional)</label>
+                        <input type="file" id="bk-logo" accept="image/*" class="w-full" />
+                        <div id="bk-logo-preview" class="mt-2"></div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <button class="btn bg-clay text-white font-semibold px-6 py-2 rounded-lg" type="submit">Save Brand Kit</button>
+                    </div>
+                </form>
+            `,
+            'feedback-content': `<h1 class="font-display text-2xl font-bold text-ink">Submit Feedback</h1><p class="text-ink/70 mt-2 mb-6">We'd love to hear your thoughts!</p><textarea class="w-full p-3 border rounded-lg h-40" placeholder="Tell us what you liked or any ideas you have..."></textarea><button class="btn bg-clay text-white px-6 py-2 rounded-lg mt-4">Submit</button>`,
+            'ad-success-content': `
+                <div class="text-center flex flex-col items-center justify-between h-full py-4">
+
+                    <div>
+                        <h2 class="font-display text-3xl font-bold text-sage">Success!</h2>
+                        <p class="text-ink/70 mt-2">Your ad creatives have been generated.</p>
+                    </div>
+
+                    <div class="my-6 w-full max-w-2xl bg-white p-6 rounded-2xl shadow-soft border">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-left">Ad Preview</h3>
+                        <div class="grid md:grid-cols-2 gap-6 items-center">
+                            <div>
+                                <img id="generated-ad-image" src="https://placehold.co/400x300/F7EDE2/E07A5F?text=Your+Ad" alt="Generated Ad Image" class="rounded-lg w-full">
+                            </div>
+                            <div class="text-left">
+                                <h4 id="generated-ad-title" class="font-bold text-lg text-ink">Generated Ad</h4>
+                                <p id="generated-ad-caption" class="text-ink/80 mt-1">Caption will appear here.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full max-w-md">
+                        <a id="download-ad-btn" class="btn bg-ink text-white font-bold px-8 py-3 rounded-full text-lg mb-6 w-full" href="#" download>Download Ad</a>
+                        <div class="bg-sand/50 p-6 rounded-lg border">
+                            <h3 class="text-xl font-semibold text-ink mb-4">What's Next?</h3>
+                            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                                <button id="regenerate-btn" class="btn border px-6 py-3 rounded-lg font-bold">Regenerate Image</button>
+                                <button class="btn bg-sage text-white font-bold px-6 py-3 rounded-lg nav-link" data-target="strategy-tool-page">Move to Marketing Strategy</button>
+                                <button class="btn bg-blush text-ink font-bold px-6 py-3 rounded-lg nav-link" data-target="audience-tool-page">Predict Target Audience</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        // Helper to render panes and trigger data loads
+        function renderAdToolContent(targetId) {
+            if (!adToolMainContent) return;
+            adToolMainContent.innerHTML = adToolContentTemplates[targetId] || '<div>Content not found.</div>';
+            if (targetId === 'create-ad-content') setupAdGeneratorForm();
+            if (targetId === 'ad-history-content') loadAdHistory();
+            if (targetId === 'inspiration-content') {
+                const grid = document.getElementById('inspiration-grid-tool');
+                loadInspiration(grid);
+                document.getElementById('inspiration-refresh-btn')?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    loadInspiration(grid);
+                });
+            }
+            if (targetId === 'brand-kit-content') initBrandKit();
+        }
+
+        // Event listener for the ad tool's sidebar navigation
+        adToolNav?.addEventListener('click', (e) => {
+            const link = e.target.closest('.ad-tool-nav-link');
+            if (!link) return;
+            e.preventDefault();
+            adToolNav.querySelectorAll('.ad-tool-nav-link').forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+            renderAdToolContent(link.dataset.target);
+        });
+
+        /**
+         * Sets up the logic and event listeners for the multi-step ad generator form.
+         */
+        function setupAdGeneratorForm() {
+            let currentStep = 1;
+            const totalSteps = 5; // Updated to 5 steps
+            const mainContent = document.getElementById('ad-tool-main-content');
+            if (!mainContent) return;
+            const nextBtn = mainContent.querySelector('#ad-next-btn');
+            const prevBtn = mainContent.querySelector('#ad-prev-btn');
+            // --- Image Upload Logic ---
+            const uploadBox = mainContent.querySelector('#image-upload-box');
+            const fileInput = mainContent.querySelector('#image-upload-input');
+
+            if (uploadBox && fileInput) {
+                // When the visible box is clicked, trigger the hidden file input
+                uploadBox.addEventListener('click', () => {
+                    fileInput.click();
+                });
+
+                // When a file is selected in the hidden input
+                fileInput.addEventListener('change', (event) => {
+                    const file = event.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        
+                        // This function runs after the file has been read
+                        reader.onload = (e) => {
+                            // Update the upload box to show the image preview
+                            uploadBox.innerHTML = `
+                                <img src="${e.target.result}" alt="Product preview" class="max-h-full max-w-full h-32 object-contain rounded-lg mx-auto">
+                                <p class="text-xs text-ink/60 mt-2">Click to change image</p>
+                            `;
+                            // Adjust padding for the preview
+                            uploadBox.classList.remove('p-10');
+                            uploadBox.classList.add('p-4');
+                        };
+                        
+                        // Read the selected file as a Data URL (which can be used in an <img> src)
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+
+            function updateStepUI() {
+                // Show/hide form steps
+                mainContent.querySelectorAll('.form-step').forEach(s => s.classList.toggle('active', s.id === `ad-step-${currentStep}`));
+                // Update the step indicator styling
+                mainContent.querySelectorAll('.step-indicator').forEach(ind => {
+                    const stepNum = parseInt(ind.dataset.step);
+                    ind.classList.toggle('text-clay', stepNum <= currentStep);
+                    ind.classList.toggle('font-bold', stepNum === currentStep);
+                    ind.classList.toggle('text-gray-400', stepNum > currentStep);
+                    const indicatorDiv = ind.querySelector('div');
+                    indicatorDiv.classList.toggle('border-clay', stepNum === currentStep);
+                    indicatorDiv.classList.toggle('bg-clay', stepNum < currentStep);
+                    indicatorDiv.classList.toggle('text-white', stepNum < currentStep);
+                    indicatorDiv.innerHTML = (stepNum < currentStep) ? `✓` : stepNum;
+                });
+                // Update button states
+                prevBtn.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+                nextBtn.textContent = currentStep === totalSteps ? 'Finish & Generate' : 'Next';
+            }
+            
+            // Next button logic
+            if (nextBtn) nextBtn.addEventListener('click', () => {
+                if (currentStep < totalSteps) {
+                    currentStep++;
+                    updateStepUI();
+                } else {
+                    // Final step: gather form data and submit to backend
+
+                    // Collect fields
+                    const productName = mainContent.querySelector('#ad-product-name')?.value?.trim() || '';
+                    const productDesc = mainContent.querySelector('#ad-product-desc')?.value?.trim() || '';
+                    const selectedGoal = mainContent.querySelector('#ad-goals .selected')?.dataset?.value || '';
+                    const selectedTone = mainContent.querySelector('#ad-styles .selected')?.dataset?.value || '';
+                    const file = mainContent.querySelector('#image-upload-input')?.files?.[0] || null;
+
+                    // Log values for debugging
+                    console.log('[AdGen] productName:', productName);
+                    console.log('[AdGen] productDesc:', productDesc);
+                    console.log('[AdGen] selectedGoal:', selectedGoal);
+                    console.log('[AdGen] selectedTone:', selectedTone);
+                    console.log('[AdGen] file:', file);
+
+                    // Basic client-side validation (minimal): only require key intent fields
+                    const missing = [];
+                    if (!productName) missing.push('Product name');
+                    if (!selectedGoal) missing.push('Ad goal');
+                    if (!selectedTone) missing.push('Tone');
+                    if (missing.length) {
+                        adToolMainContent.innerHTML = `<div class="p-8"><p class="text-red-600">Please fill in: ${missing.join(', ')}</p></div>`;
+                        return;
+                    }
+
+                    adToolMainContent.innerHTML = loaderHTML;
+
+                    const formData = new FormData();
+                    formData.append('product_name', productName);
+                    formData.append('product_description', productDesc); // can be minimal/empty
+                    formData.append('ad_goal', selectedGoal);
+                    formData.append('tone', selectedTone);
+                    // Step 3: audience
+                    const audienceType = mainContent.querySelector('#audience-types .selected')?.dataset?.value || '';
+                    const audienceDesc = mainContent.querySelector('#ad-audience-desc')?.value?.trim() || '';
+                    formData.append('audience_type', audienceType);
+                    formData.append('audience_description', audienceDesc);
+                    // Step 4: CTA + contact
+                    const cta = mainContent.querySelector('#cta-select')?.value || '';
+                    const phone = mainContent.querySelector('input[type="tel"]')?.value?.trim() || '';
+                    const website = mainContent.querySelector('input[type="text"]')?.value?.trim() || '';
+                    formData.append('cta', cta);
+                    formData.append('business_phone', phone);
+                    formData.append('website_or_handle', website);
+                    // Step 2 extra: Offer type details
+                    const offerType = mainContent.querySelector('#offer-types .selected')?.dataset?.value || '';
+                    const discountValue = mainContent.querySelector('#percentage-discount-value')?.value?.trim() || '';
+                    const otherOffer = mainContent.querySelector('#other-offer-input input')?.value?.trim() || '';
+                    formData.append('offer_type', offerType);
+                    formData.append('discount_value', discountValue);
+                    formData.append('other_offer', otherOffer);
+                    // Step 5: platforms (checked labels)
+                    const platformLabels = Array.from(mainContent.querySelectorAll('#ad-platforms input[type="checkbox"]'))
+                        .map((cb, idx) => ({ cb, label: cb.closest('label')?.innerText?.trim() || '' }))
+                        .filter(x => x.cb.checked)
+                        .map(x => x.label.split('\n')[0]);
+                    formData.append('platforms', platformLabels.join(', '));
+                    if (file) formData.append('product_image', file, file.name);
+
+                    // Save last request for Regenerate
+                    window.lastAdRequest = {
+                        productName,
+                        productDesc,
+                        selectedGoal,
+                        selectedTone,
+                        audienceType,
+                        audienceDesc,
+                        cta,
+                        phone,
+                        website,
+                        offerType,
+                        discountValue,
+                        otherOffer,
+                        platforms: platformLabels,
+                        file
+                    };
+
+                    fetch('/api/generate_ad', { method: 'POST', body: formData })
+                        .then(async (res) => {
+                            const ct = res.headers.get('content-type') || '';
+                            let body = null;
+                            if (ct.includes('application/json')) body = await res.json();
+                            else body = await res.text();
+                            if (!res.ok) {
+                                const msg = (body && body.msg) ? body.msg : (typeof body === 'string' ? body : 'Generation failed');
+                                throw new Error(msg);
+                            }
+                            return body;
+                        })
+                        .then(data => {
+                            // Render success content and fill in result
+                            adToolMainContent.innerHTML = adToolContentTemplates['ad-success-content'];
+                            const imgEl = document.getElementById('generated-ad-image');
+                            const titleEl = document.getElementById('generated-ad-title');
+                            const captionEl = document.getElementById('generated-ad-caption');
+                            const downloadBtn = document.getElementById('download-ad-btn');
+                            if (imgEl && data.ad_image_url) imgEl.src = data.ad_image_url;
+                            if (titleEl) titleEl.textContent = productName || 'Generated Ad';
+                            if (captionEl) captionEl.textContent = data.caption || '';
+                            if (downloadBtn && data.ad_image_url) {
+                                downloadBtn.href = data.ad_image_url;
+                                const fname = (productName ? productName.replace(/\s+/g, '_') : 'ad') + '.png';
+                                downloadBtn.setAttribute('download', fname);
+                            }
+                            // If Gallery is open, refresh it so the new image appears
+                            try {
+                              const galleryPage = document.getElementById('inspiration-page');
+                              if (galleryPage && galleryPage.classList.contains('active')) {
+                                loadInspiration?.();
+                              }
+                            } catch (_) {}
+                            // Instant update disabled by request: Gallery updates only when opened/clicked
+                        })
+                        .catch(err => {
+                            console.error('Ad generation error:', err);
+                            adToolMainContent.innerHTML = `<div class="p-8"><p class="text-red-600">Failed to generate ad: ${err.message}</p></div>`;
+                        });
+                }
+            });
+            // Previous button logic
+            if (prevBtn) prevBtn.addEventListener('click', () => { if (currentStep > 1) currentStep--; updateStepUI(); });
+            
+            // Event listener for selectable cards within the form using event delegation
+            mainContent.addEventListener('click', (e) => {
+                const card = e.target.closest('.selectable-card');
+                if (!card) return; // Exit if the click was not on a selectable card
+
+                const offerTypesContainer = card.closest('#offer-types');
+                const parentId = card.parentElement.id;
+
+                // Handle single-select lists (radio button behavior)
+                if (parentId === 'ad-goals' || parentId === 'ad-styles' || parentId === 'audience-types') {
+                    card.parentElement.querySelectorAll('.selected').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+
+                    // Conditional logic for Offer details in Step 2
+                    if (parentId === 'ad-goals') {
+                        const offerDetails = document.getElementById('offer-details');
+                        offerDetails.classList.toggle('hidden', card.dataset.value !== 'Promote an Offer');
+                    }
+
+                    // Conditional logic for "Other" audience text input in Step 3
+                    if (parentId === 'audience-types') {
+                        const otherAudienceInput = document.getElementById('other-audience-input');
+                        otherAudienceInput.classList.toggle('hidden', card.dataset.value !== 'Other');
+                    }
+                }
+
+                // --- CORRECTED LOGIC FOR OFFER TYPES ---
+                if (offerTypesContainer) {
+                    // Deselect all other options within the offer-types container
+                    offerTypesContainer.querySelectorAll('.selected').forEach(c => c.classList.remove('selected'));
+                    // Select the clicked card
+                    card.classList.add('selected');
+
+                    // Get all the conditional input containers
+                    const percentageInput = document.getElementById('percentage-discount-input-container');
+                    const otherInput = document.getElementById('other-offer-input');
+                    
+                    // Show/hide the relevant input based on the selection
+                    if (percentageInput) {
+                        percentageInput.classList.toggle('hidden', card.dataset.value !== 'Percentage Discount');
+                    }
+                    if (otherInput) {
+                        otherInput.classList.toggle('hidden', card.dataset.value !== 'Other');
+                    }
+                }
+                
+                // Handle multi-select lists (checkbox behavior)
+                if (parentId === 'ad-platforms') {
+                    const checkbox = card.querySelector('input[type="checkbox"]');
+                    card.classList.toggle('selected', checkbox.checked);
+                }
+            });
+
+            updateStepUI(); // Initialize the UI for the first step
+        }
+
+        // --- STRATEGY TOOL PAGE LOGIC (NEW AND CORRECTED) ---
+const strategyForm = document.getElementById('strategy-form');
+if (strategyForm) {
+    strategyForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById('predict-strategy-btn');
+        const outputDiv = document.getElementById('strategy-results-output');
+
+        // 1. Collect ALL form data
+        const primaryGoal = document.getElementById('primary-goal').value;
+        const productDesc = document.getElementById('product-description').value.trim();
+        const targetAudience = document.getElementById('target-audience').value.trim();
+        const campaignLocation = document.getElementById('campaign-location').value.trim();
+        const timeCommitment = document.getElementById('time-commitment').value.trim();
+        const teamSize = document.getElementById('team-size').value.trim();
+        const monthlyBudget = document.getElementById('monthly-budget').value.trim();
+
+        // 2. FORM VALIDATION: Check if ANY field is empty
+        if (!primaryGoal || !productDesc || !targetAudience || !campaignLocation || !timeCommitment || !teamSize || !monthlyBudget) {
+            showMessage('Please fill out all the fields to predict a strategy.');
+            return; // Stop the function here
+        }
+
+        // The rest of the code only runs if the validation passes
+        const data = {
+            primary_goal: primaryGoal,
+            product_description: productDesc,
+            target_audience: targetAudience,
+            campaign_location: campaignLocation,
+            time_commitment: timeCommitment,
+            team_size: teamSize,
+            monthly_budget: monthlyBudget + ' ' + document.getElementById('budget-currency').value
+        };
+
+        // Set Loading State
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Generating...</span>';
+        outputDiv.innerHTML = `
+            <div class="flex flex-col items-center justify-center h-full min-h-[400px]">
+                <div class="loader"></div>
+                <p class="mt-4 text-ink/70">AI is crafting your strategy...</p>
+            </div>`;
+
+        try {
+            const response = await fetch('/api/predict_strategy', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+
+            if (response.ok && result.strategy) {
+                outputDiv.innerHTML = `
+                    <h2 class="font-display text-2xl font-bold text-ink mb-6">Your AI-Generated Strategy</h2>
+                    <div class="space-y-4 text-left">${result.strategy}</div>
+                    
+                    <div class="mt-8 pt-6 border-t border-sand/80">
+                        <h3 class="text-xl font-semibold text-ink text-center mb-4">What's Next?</h3>
+                        <p class="text-center text-ink/70 mb-6">Take the next step in your marketing journey.</p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button class="btn bg-clay text-white font-bold px-6 py-3 rounded-lg nav-link" data-target="ad-generator-tool-page">Generate an Ad</button>
+                            <button class="btn bg-blush text-ink font-bold px-6 py-3 rounded-lg nav-link" data-target="audience-tool-page">Predict Target Audience</button>
+                        </div>
+                    </div>
+                    `;
+            } else {
+                outputDiv.innerHTML = `<p class="text-center text-red-600">${result.msg || 'Failed to generate strategy.'}</p>`;
+            }
+        } catch (error) {
+            console.error('Strategy prediction error:', error);
+            outputDiv.innerHTML = `<p class="text-center text-red-600">Could not connect to the server. Please try again.</p>`;
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'Predict Strategy';
+        }
+    });
+}
+
+        // --- AUDIENCE TOOL PAGE LOGIC ---
+        document.getElementById('predict-audience-btn')?.addEventListener('click', async () => {
+            const desc = document.getElementById('audience-desc')?.value;
+            const outputDiv = document.getElementById('audience-results-output');
+            if (!desc) {
+                // If description is empty, show message inside a styled box for consistency
+                outputDiv.innerHTML = `
+                    <div class="card bg-white p-8 shadow-soft text-center">
+                        <p class="text-red-600">Please enter a product description to predict the audience.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Show loader inside the box structure
+            outputDiv.innerHTML = `
+                <div class="card bg-white p-8 shadow-soft">
+                    <div class="flex flex-col gap-4 justify-center items-center h-full">
+                        <div class="loader"></div>
+                        <p class="text-ink/70">Predicting audience...</p>
+                    </div>
+                </div>
+            `;
+            
+            try {
+                const response = await fetch('/api/predict_audience', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ description: desc })
+                });
+                const result = await response.json();
+                
+                // On successful response, render the final output inside the box
+                if (result.audience) {
+                    // --- STYLING LOGIC ---
+                    let styledAudienceHtml = result.audience;
+
+                    // This makes sure the "Demographics" heading is bold and styled.
+                    styledAudienceHtml = styledAudienceHtml.replace(/<h3>(.*?)<\/h3>/g, '<h3 class="font-bold text-lg text-ink mb-3">$1</h3>');
+                    // --- END OF STYLING LOGIC ---
+
+                    outputDiv.innerHTML = `
+                      <div class="card bg-white p-8 shadow-soft">
+                          <h2 class="font-display text-2xl font-bold text-ink mb-6 text-center">Your Predicted Target Audience</h2>
+                          <div class="text-left space-y-4">${styledAudienceHtml}</div>
+                          
+                          <!-- What's Next Section -->
+                          <div class="mt-12 p-8 bg-gray-50 rounded-lg text-center">
+                              <h3 class="text-2xl font-bold text-ink mb-3">What's Next?</h3>
+                              <p class="text-ink/70 mb-6">You've found your audience. Now, create ads and a strategy that speaks to them.</p>
+                              <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                                  <button class="btn bg-clay text-white px-6 py-3 rounded-lg font-semibold nav-link" data-target="ad-generator-tool-page">Generate an Ad</button>
+                                  <button class="btn bg-sage text-white px-6 py-3 rounded-lg font-semibold nav-link" data-target="strategy-tool-page">Predict Strategy</button>
+                              </div>
+                          </div>
+                      </div>
+                    `;
+                } else {
+                    // Show error message inside the box
+                    outputDiv.innerHTML = `
+                        <div class="card bg-white p-8 shadow-soft text-center">
+                           <p class="text-red-600">${result.msg || 'Failed to predict audience.'}</p>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                // Show network error message inside the box
+                 outputDiv.innerHTML = `
+                    <div class="card bg-white p-8 shadow-soft text-center">
+                       <p class="text-red-600">Error connecting to the server. Please try again.</p>
+                    </div>
+                `;
+            }
+        });
+        // --- INITIALIZATION ---
+        // Initial call to set the correct nav UI on page load
+        updateNavUI();
+    });
+    
+    async function loadInspiration(targetGridEl) {
+      const grid = targetGridEl || document.getElementById('inspiration-grid');
+      if (!grid) return; // no valid grid to render into
+      grid.innerHTML = '<div class="col-span-full text-ink/60">Loading...</div>';
+      try {
+        const res = await fetch('/api/inspiration');
+        const data = await res.json();
+        const items = data.items || [];
+        if (!items.length) {
+          grid.innerHTML = '<div class="col-span-full text-ink/60">No images yet. Generate your first ad.</div>';
+          return;
+        }
+        const ts = Date.now();
+        grid.innerHTML = items.map(it => `
+          <figure class="relative border rounded-lg overflow-hidden bg-white group">
+            <img src="${it.src}?t=${ts}" alt="${it.title || 'Ad'}" class="w-full h-44 object-cover"/>
+            <figcaption class="p-2 text-sm text-ink/70 truncate">${it.title || ''}</figcaption>
+            ${it.id ? `<button data-id="${it.id}" class="insp-del-btn hidden group-hover:block absolute top-2 right-2 bg-red-600 text-white text-xs px-2 py-1 rounded">Delete</button>` : ''}
+          </figure>
+        `).join('');
+
+        // Wire delete buttons
+        grid.querySelectorAll('.insp-del-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const id = btn.getAttribute('data-id');
+            if (!id) return;
+            const ok = confirm('Delete this ad permanently?');
+            if (!ok) return;
+            try {
+              const delRes = await fetch(`/api/ads/${id}`, { method: 'DELETE' });
+              const delBody = await delRes.json().catch(() => ({}));
+              if (!delRes.ok) throw new Error(delBody.msg || 'Failed to delete');
+              // Refresh grid
+              loadInspiration(grid);
+            } catch (err) {
+              alert(err.message || 'Delete failed');
+            }
+          });
+        });
+      } catch (e) {
+        grid.innerHTML = '<div class="col-span-full text-red-600">Failed to load gallery</div>';
+      }
+    }
+    
+    document.querySelectorAll('a.nav-link[data-target="inspiration-page"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        const page = document.getElementById('inspiration-page');
+        if (page) { page.classList.add('active'); }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const grid = document.getElementById('inspiration-grid');
+        loadInspiration(grid);
+      });
+    });
+
+    // Refresh button inside Gallery
+    document.getElementById('refresh-gallery-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      loadInspiration();
+    });
+  </script>
+</body>
+</html>

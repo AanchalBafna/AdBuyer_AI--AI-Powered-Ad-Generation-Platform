@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+
+# Environments
+.venv/
+venv/
+.env
+
+# Secrets and data
+users.db
+private_media/
+static/files/
+static/uploads/
+static/generated_ads/
+
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
