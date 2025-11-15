@@ -14,8 +14,7 @@ venv/
 users.db
 private_media/
 static/files/
-static/uploads/
-static/generated_ads/
+static/images/
 
 
 # OS / IDE
